@@ -1,0 +1,52 @@
+:root {
+  /* Marca y acción */
+  --color-primary: #38bdf8;
+  --color-primary-hover: #0ea5e9;
+  --color-secondary: #facc15;
+  --color-on-primary: #15191d;
+  --color-on-secondary: #15191d;
+
+  /* Superficies */
+  --color-background: #15191d;
+  --color-surface: #20262c;
+  --color-surface-elevated: #30363c;
+  --color-border: #41474d;
+
+  /* Texto */
+  --color-text-primary: #f2f4f5;
+  --color-text-secondary: #a5adb5;
+
+  /* Estados */
+  --color-success: #69c18d;
+  --color-warning: #facc15;
+  --color-danger: #e16d68;
+  --color-info: #69a9d9;
+
+  /* Tipografía */
+  --font-primary: "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  /* Espaciado */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Bordes redondeados */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  /* Animaciones */
+  --transition-fast: 150ms ease;
+  --transition-normal: 220ms ease;
+
+  /* Estructura */
+  --sidebar-width: 240px;
+  --header-height: 72px;
+  --content-max-width: 1200px;
+  --icon-nav-size: 20px;
+  --icon-control-size: 16px;
+  --icon-stroke: 1.75px;
+}

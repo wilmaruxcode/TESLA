@@ -103,6 +103,7 @@
   border-left: 2px solid transparent;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
+  text-decoration: none;
   transition: background var(--transition-fast), color var(--transition-fast);
 }
 
@@ -188,6 +189,20 @@
 
 .btn-secondary:hover {
   background: var(--color-surface-elevated);
+}
+
+.btn-danger {
+  background: var(--color-surface);
+  color: var(--color-danger);
+  border-color: var(--color-border);
+}
+
+.btn-danger:hover {
+  background: var(--color-surface-elevated);
+}
+
+.btn-danger .lucide {
+  color: var(--color-danger);
 }
 
 .btn:disabled,

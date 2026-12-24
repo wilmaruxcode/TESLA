@@ -1,0 +1,249 @@
+import {
+  TASK_PRIORITIES,
+  TASK_STATUSES,
+  compareTasks,
+  displayStatus,
+  filterTasks,
+  formatDisplayDate,
+  priorityLabel,
+  statusLabel,
+} from "./task.logic.js";
+
+const SECTIONS = [
+  { id: "overdue", title: "Vencidas" },
+  { id: "in_progress", title: "En curso" },
+  { id: "pending", title: "Pendientes" },
+  { id: "completed", title: "Completadas" },
+];
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function optionList(options, selected, extra = []) {
+  return [...extra, ...options]
+    .map((option) => {
+      const isSelected = option.id === selected ? " selected" : "";
+      return `<option value="${escapeHtml(option.id)}"${isSelected}>${escapeHtml(option.label)}</option>`;
+    })
+    .join("");
+}
+
+function renderForm(draft, { editing, error }) {
+  const titleId = "task-title";
+  const errorId = "task-title-error";
+  const describedBy = error ? ` aria-describedby="${errorId}"` : "";
+  const invalid = error ? ' aria-invalid="true"' : "";
+
+  return `
+    <section class="task-panel" aria-labelledby="task-form-title">
+      <h2 id="task-form-title">${editing ? "Editar tarea" : "Nueva tarea"}</h2>
+      <form class="task-form" id="task-form" novalidate>
+        <div class="field">
+          <label for="${titleId}">Título</label>
+          <input id="${titleId}" name="title" type="text" required value="${escapeHtml(draft.title)}"${invalid}${describedBy} />
+          ${
+            error
+              ? `<p class="form-error" id="${errorId}" role="alert"><i data-lucide="circle-alert"></i><span>${escapeHtml(error)}</span></p>`
+              : ""
+          }
+        </div>
+        <div class="field field--wide">
+          <label for="task-description">Descripción</label>
+          <textarea id="task-description" name="description" rows="3">${escapeHtml(draft.description)}</textarea>
+        </div>
+        <div class="field">
+          <label for="task-priority">Prioridad</label>
+          <select id="task-priority" name="priority">
+            ${optionList(TASK_PRIORITIES, draft.priority)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="task-status">Estado</label>
+          <select id="task-status" name="status">
+            ${optionList(TASK_STATUSES, draft.status)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="task-due">Fecha de vencimiento</label>
+          <input id="task-due" name="dueDate" type="date" value="${escapeHtml(draft.dueDate)}" />
+        </div>
+        <div class="field">
+          <label for="task-project">Proyecto</label>
+          <select id="task-project" name="projectId">
+            <option value="">Sin proyecto</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="task-category">Categoría</label>
+          <select id="task-category" name="categoryId">
+            <option value="">Sin categoría</option>
+          </select>
+        </div>
+        <div class="task-form__actions">
+          <button class="btn btn-primary" type="submit">${editing ? "Guardar cambios" : "Crear tarea"}</button>
+          ${
+            editing
+              ? '<button class="btn btn-secondary" type="button" data-action="cancel-edit">Cancelar</button>'
+              : ""
+          }
+        </div>
+      </form>
+    </section>
+  `;
+}
+
+function renderFilters(filters) {
+  return `
+    <form class="task-filters" aria-label="Filtrar tareas">
+      <div class="field">
+        <label for="filter-status">Estado</label>
+        <select id="filter-status" data-filter="status">
+          ${optionList(DISPLAY_FILTERS, filters.status, [{ id: "all", label: "Todos" }])}
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-priority">Prioridad</label>
+        <select id="filter-priority" data-filter="priority">
+          ${optionList(TASK_PRIORITIES, filters.priority, [{ id: "all", label: "Todas" }])}
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-project">Proyecto</label>
+        <select id="filter-project" data-filter="project">
+          <option value="all"${filters.project === "all" ? " selected" : ""}>Todos los proyectos</option>
+          <option value="none"${filters.project === "none" ? " selected" : ""}>Sin proyecto</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-category">Categoría</label>
+        <select id="filter-category" data-filter="category">
+          <option value="all"${filters.category === "all" ? " selected" : ""}>Todas las categorías</option>
+          <option value="none"${filters.category === "none" ? " selected" : ""}>Sin categoría</option>
+        </select>
+      </div>
+    </form>
+  `;
+}
+
+const DISPLAY_FILTERS = [
+  { id: "pending", label: "Pendiente" },
+  { id: "in_progress", label: "En curso" },
+  { id: "completed", label: "Completada" },
+  { id: "overdue", label: "Vencida" },
+];
+
+function renderTaskCard(task, today) {
+  const visibleStatus = displayStatus(task, today);
+  const due = formatDisplayDate(task.dueDate);
+  const description = task.description
+    ? `<p class="task-card__description">${escapeHtml(task.description)}</p>`
+    : "";
+
+  return `
+    <article class="task-card" aria-labelledby="task-${task.id}-title">
+      <div class="task-card__main">
+        <h3 id="task-${task.id}-title">${escapeHtml(task.title)}</h3>
+        ${description}
+        <ul class="task-meta">
+          <li><span class="badge badge--${escapeHtml(task.priority)}">${escapeHtml(priorityLabel(task.priority))}</span></li>
+          <li><span class="badge badge--${escapeHtml(visibleStatus)}">${escapeHtml(statusLabel(visibleStatus))}</span></li>
+          <li>${due ? `Vence ${escapeHtml(due)}` : "Sin fecha"}</li>
+          <li>Sin proyecto</li>
+          <li>Sin categoría</li>
+        </ul>
+      </div>
+      <div class="task-card__actions">
+        <label class="field">
+          <span>Cambiar estado</span>
+          <select data-action="set-status" data-id="${escapeHtml(task.id)}" aria-label="Cambiar estado de ${escapeHtml(task.title)}">
+            ${optionList(TASK_STATUSES, task.status)}
+          </select>
+        </label>
+        <button class="btn btn-secondary" type="button" data-action="edit" data-id="${escapeHtml(task.id)}">
+          <i data-lucide="pencil"></i>
+          <span>Editar</span>
+        </button>
+        <button class="btn btn-danger" type="button" data-action="ask-delete" data-id="${escapeHtml(task.id)}">
+          <i data-lucide="trash-2"></i>
+          <span>Eliminar</span>
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+function renderSections(tasks, today) {
+  return SECTIONS.map((section) => {
+    const items = tasks
+      .filter((task) => displayStatus(task, today) === section.id)
+      .sort(compareTasks);
+
+    if (items.length === 0) {
+      return "";
+    }
+
+    return `
+      <section class="task-section" aria-labelledby="section-${section.id}">
+        <h3 id="section-${section.id}">${section.title}</h3>
+        <div class="task-list">
+          ${items.map((task) => renderTaskCard(task, today)).join("")}
+        </div>
+      </section>
+    `;
+  }).join("");
+}
+
+function renderDeleteModal(task) {
+  if (!task) {
+    return "";
+  }
+
+  return `
+    <div class="modal-overlay">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+        <h2 id="delete-title">¿Eliminar esta tarea?</h2>
+        <p>Se quitará “${escapeHtml(task.title)}” de la lista.</p>
+        <div class="modal__actions">
+          <button class="btn btn-secondary" type="button" data-action="cancel-delete">Cancelar</button>
+          <button class="btn btn-danger" type="button" data-action="confirm-delete">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+export function renderTasksView({ tasks, draft, editing, error, filters, deleteTask, today }) {
+  const visible = filterTasks(tasks, filters, today).sort(compareTasks);
+  let listContent = "";
+
+  if (tasks.length === 0) {
+    listContent = '<p class="empty-state">No hay tareas. Crea una</p>';
+  } else if (visible.length === 0) {
+    listContent = '<p class="empty-state">Ninguna tarea coincide con los filtros.</p>';
+  } else {
+    listContent = renderSections(visible, today);
+  }
+
+  return `
+    <div class="tasks">
+      <header class="tasks-hero">
+        <div>
+          <h2 class="tasks-hero__title">Tareas</h2>
+          <p class="tasks-hero__subtitle">Crea, edita y organiza el trabajo de esta sesión. Al recargar la página, esta lista se vacía.</p>
+        </div>
+      </header>
+      ${renderForm(draft, { editing, error })}
+      <section class="task-panel" aria-labelledby="task-list-title">
+        <h2 id="task-list-title">Lista</h2>
+        ${renderFilters(filters)}
+        ${listContent}
+      </section>
+      ${renderDeleteModal(deleteTask)}
+    </div>
+  `;
+}

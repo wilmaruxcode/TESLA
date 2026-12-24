@@ -1,27 +1,26 @@
-import { renderShellIcons } from "./icons.js";
+import { focusMainContent, startRouter } from "../core/router.js";
 import { mountDashboard } from "../modules/dashboard/dashboard.module.js";
+import { mountTasks } from "../modules/tasks/tasks.module.js";
+import { renderShellIcons } from "./icons.js";
 
 const NAV_ITEMS = [
-  { id: "dashboard", label: "Dashboard", icon: "layout-dashboard", current: true },
-  { id: "tasks", label: "Tareas", icon: "list-todo", current: false },
-  { id: "projects", label: "Proyectos", icon: "folder-kanban", current: false },
-  { id: "calendar", label: "Calendario", icon: "calendar", current: false },
-  { id: "notes", label: "Notas", icon: "sticky-note", current: false },
-  { id: "stats", label: "Estadísticas", icon: "chart-column", current: false },
-  { id: "settings", label: "Configuración", icon: "settings", current: false },
+  { id: "dashboard", label: "Dashboard", icon: "layout-dashboard" },
+  { id: "tasks", label: "Tareas", icon: "list-todo" },
+  { id: "projects", label: "Proyectos", icon: "folder-kanban" },
+  { id: "calendar", label: "Calendario", icon: "calendar" },
+  { id: "notes", label: "Notas", icon: "sticky-note" },
+  { id: "stats", label: "Estadísticas", icon: "chart-column" },
+  { id: "settings", label: "Configuración", icon: "settings" },
 ];
 
 function renderNavItems() {
   return NAV_ITEMS.map((item) => {
-    const currentClass = item.current ? " is-current" : "";
-    const currentAttr = item.current ? ' aria-current="page"' : "";
-
     return `
       <li>
-        <div class="nav-item${currentClass}"${currentAttr}>
+        <a class="nav-item" href="#/${item.id}">
           <i data-lucide="${item.icon}"></i>
           <span>${item.label}</span>
-        </div>
+        </a>
       </li>
     `;
   }).join("");
@@ -63,7 +62,7 @@ export function mountAppShell(root) {
         </button>
         <div>
           <p class="app-header__brand">TESLA</p>
-          <h1 class="app-header__title">Dashboard</h1>
+          <h1 class="app-header__title" id="vista-titulo">Dashboard</h1>
         </div>
       </header>
 
@@ -81,16 +80,17 @@ export function mountAppShell(root) {
 
       <button class="sidebar-backdrop" type="button" tabindex="-1" aria-label="Cerrar menú" hidden></button>
 
-      <main class="app-main" id="contenido">
-        <div class="app-main__inner" id="dashboard-root"></div>
+      <main class="app-main" id="contenido" tabindex="-1">
+        <div class="app-main__inner" id="module-root"></div>
       </main>
     </div>
   `;
 
-  mountDashboard(root.querySelector("#dashboard-root"));
   renderShellIcons(root);
 
   const shell = root.querySelector(".app-shell");
+  const title = root.querySelector("#vista-titulo");
+  const outlet = root.querySelector("#module-root");
   const toggle = root.querySelector(".menu-toggle");
   const sidebar = root.querySelector("#sidebar");
   const backdrop = root.querySelector(".sidebar-backdrop");
@@ -98,6 +98,13 @@ export function mountAppShell(root) {
   const closeSidebar = () => setSidebarOpen(shell, toggle, sidebar, backdrop, false);
 
   setSidebarOpen(shell, toggle, sidebar, backdrop, false);
+
+  const skipLink = root.querySelector(".skip-link");
+
+  skipLink?.addEventListener("click", (event) => {
+    event.preventDefault();
+    focusMainContent();
+  });
 
   toggle.addEventListener("click", () => {
     const open = toggle.getAttribute("aria-expanded") !== "true";
@@ -123,4 +130,47 @@ export function mountAppShell(root) {
       sidebar.setAttribute("aria-hidden", "true");
     }
   });
+
+  const clearShellInert = () => {
+    [skipLink, root.querySelector(".app-header"), sidebar, backdrop].forEach((node) => {
+      if (node) {
+        node.inert = false;
+      }
+    });
+  };
+
+  const showRoute = (route) => {
+    clearShellInert();
+    title.textContent = route.title;
+    document.title = `TESLA · ${route.title}`;
+
+    root.querySelectorAll(".nav-item").forEach((link) => {
+      const active = link.getAttribute("href") === `#/${route.id}`;
+      link.classList.toggle("is-current", active);
+
+      if (active) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+
+    if (route.id === "dashboard") {
+      mountDashboard(outlet);
+    } else if (route.id === "tasks") {
+      mountTasks(outlet);
+    } else {
+      outlet.innerHTML = `
+        <section class="placeholder-panel">
+          <h2>${route.title}</h2>
+          <p>Este módulo se implementa en un hito posterior del roadmap.</p>
+        </section>
+      `;
+    }
+
+    renderShellIcons(root);
+    closeSidebar();
+  };
+
+  startRouter(showRoute);
 }

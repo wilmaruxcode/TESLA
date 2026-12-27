@@ -1,6 +1,6 @@
 # Estado del Hito 3
 
-Estado: implementado en código local. El alcance funcional ha sido aprobado. **Pendiente de revisión y cierre oficial.** No está cerrado.
+Estado: **cerrado** tras la autorización formal del usuario para iniciar el Hito 4.
 
 ## Alcance cubierto
 
@@ -25,12 +25,11 @@ Correcciones de accesibilidad de este cierre:
 - Al confirmar la eliminación, el foco pasa al siguiente botón Eliminar o al campo Título si no quedan tareas.
 - Mientras el modal está abierto, el fondo queda inerte.
 
-## Limitaciones conocidas
+## Limitaciones conocidas al cierre del Hito 3
 
-- No hay IndexedDB ni LocalStorage. Las tareas continúan funcionando en memoria. Al recargar la página, la lista de tareas se vacía.
+- En el Hito 3 no había IndexedDB ni LocalStorage. Las tareas funcionaban en memoria y, al recargar la página, la lista se vaciaba.
 - El Dashboard sigue usando datos de demostración y no lee las tareas del Hito 3.
 - Proyecto y categoría aparecen en el formulario, pero todavía no hay catálogos funcionales.
-- El Hito 4, persistencia de tareas, no ha comenzado.
 
 ## Pruebas
 
@@ -42,4 +41,4 @@ La auditoría técnica se realizó satisfactoriamente:
 - La compilación Vite fue correcta.
 - Las verificaciones manuales de CRUD, filtros, navegación y accesibilidad fueron satisfactorias.
 
-No hay un nuevo push. El cierre oficial del Hito 3 requiere la revisión del usuario. El Hito 4 no debe comenzar antes de esa autorización.
+La persistencia de tareas corresponde al Hito 4.

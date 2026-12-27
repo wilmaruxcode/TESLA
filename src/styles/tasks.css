@@ -10,10 +10,23 @@
 }
 
 .tasks-hero__subtitle,
-.empty-state {
+.empty-state,
+.tasks-status {
   margin-top: var(--space-2);
   color: var(--color-text-secondary);
   font-size: 14px;
+}
+
+.tasks-status--error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.tasks-status--error .form-error {
+  color: var(--color-text-primary);
+  font-size: 16px;
 }
 
 .task-panel {

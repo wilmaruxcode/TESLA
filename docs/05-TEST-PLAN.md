@@ -14,6 +14,36 @@
 - Flujo CRUD completo: probar crear/leer/editar/eliminar en interfaz real. Por ejemplo, crear tarea → comprobar que aparece en Dashboard/Estadísticas.
 - Export/Import JSON: generar backup, borrar datos, reimportar; comprobar que todos los datos se restauran correctamente.
 - Comprobación de persistencia: recargar la página y verificar que los datos siguen presentes.
+- En el Hito 4, las pruebas con adaptador inyectable (`tests/task-repository.adapter.test.js`) se distinguen de las pruebas con IndexedDB nativo del navegador (`tests/idb-native.browser.js`).
+
+### Hito 4 — persistencia de tareas y concurrencia del store
+
+Ejecución automatizada con `node --test` (sin Jest; runner nativo de Node).
+
+**Adaptador inyectable** (`tests/idb-adapter.js`, `tests/task-repository.adapter.test.js`):
+
+- Esquema `tesla` v1, almacén `tasks`, índices no únicos.
+- CRUD del repositorio, errores de transacción, apertura bloqueada o ausente.
+- Integración del store con persistencia real vía adaptador.
+
+**Concurrencia del store** (`tests/task-store.concurrency.test.js`), con orden determinista mediante `holdNextGetAll()`:
+
+1. Carga pendiente y alta de tarea.
+2. Carga pendiente y edición.
+3. Carga pendiente y cambio de estado.
+4. Carga pendiente y eliminación.
+5. Dos cargas consecutivas; la más antigua no deja datos obsoletos.
+6. Mutación fallida durante carga pendiente; la carga puede completarse con datos de IndexedDB.
+7. Reintento de carga tras error sin restaurar datos obsoletos.
+
+**IndexedDB nativo en Node** (`tests/task-repository.native.test.js`): se omite si no hay `indexedDB`.
+
+**IndexedDB nativo en navegador** (`tests/idb-native.browser.js`): cuatro pruebas de integración contra la API real. **Destructivo:** elimina la base `tesla` al inicio y al final del runner; no usar sobre datos que deban conservarse.
+
+**Resultados registrados al cierre del Hito 4 (27/12/2026):**
+
+- Node: 25 aprobadas, 1 omitida, 0 fallidas.
+- Navegador (nativo): 4 aprobadas.
 
 ### Pruebas de interfaz y accesibilidad
 

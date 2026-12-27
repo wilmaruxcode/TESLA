@@ -79,6 +79,20 @@ Contradicciones corregidas:
 - El texto muted `#77818A` se retira para texto normal porque da 4.45:1 sobre `#15191D`.
 - La accesibilidad mínima pasa de una mención genérica a WCAG 2.2 AA.
 
+## Decisión registrada: persistencia de tareas del Hito 4
+
+Fecha de registro: 2026-12-27.
+Estado: implementada. **Hito 4 cerrado el 27/12/2026** tras verificación y publicación en `main`.
+
+- La base IndexedDB se llama `tesla` y comienza en la versión `1`.
+- El almacén `tasks` usa `id` como clave primaria.
+- Los índices `projectId`, `dueDate`, `status` y `categoryId` son no únicos. Corresponden a los índices previstos en `docs/03-DATA-MODEL.md` para filtros, calendario y consultas por proyecto o categoría.
+- IndexedDB no indexa claves `null`. Los registros con `projectId`, `categoryId` o `dueDate` nulos se conservan en el almacén y se obtienen con `getAll`. No se sustituyen los `null` por valores centinela.
+- Se persisten solo los estados `pending`, `in_progress` y `completed`. `overdue` se calcula en la vista.
+- `dueDate` se guarda exactamente como `YYYY-MM-DD`, sin convertirlo a `Date`.
+- Las pruebas con adaptador inyectable se distinguen de las pruebas con IndexedDB nativo del navegador.
+- Si IndexedDB falla, TESLA no vuelve en silencio a un almacenamiento en memoria.
+
 ## Decisiones pendientes (a confirmar con el usuario)
 
 - **Paleta del tema claro:** El interruptor está confirmado, pero no hay hex oficiales para fondos, texto, bordes y estados en modo claro. No se deben inventar esos valores al implementar Configuración.

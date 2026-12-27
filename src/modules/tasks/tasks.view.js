@@ -217,11 +217,44 @@ function renderDeleteModal(task) {
   `;
 }
 
-export function renderTasksView({ tasks, draft, editing, error, filters, deleteTask, today }) {
+function renderLoadState({ loading, loadError }) {
+  if (loading) {
+    return '<p class="tasks-status" role="status" aria-live="polite">Cargando tareas…</p>';
+  }
+
+  if (loadError) {
+    return `
+      <div class="tasks-status tasks-status--error" role="alert">
+        <p class="form-error">
+          <i data-lucide="circle-alert"></i>
+          <span>${escapeHtml(loadError)}</span>
+        </p>
+        <button class="btn btn-secondary" type="button" data-action="retry-load">Reintentar carga</button>
+      </div>
+    `;
+  }
+
+  return "";
+}
+
+export function renderTasksView({
+  tasks,
+  draft,
+  editing,
+  error,
+  filters,
+  deleteTask,
+  today,
+  loading = false,
+  loadError = "",
+  persistError = "",
+}) {
   const visible = filterTasks(tasks, filters, today).sort(compareTasks);
   let listContent = "";
 
-  if (tasks.length === 0) {
+  if (loading || loadError) {
+    listContent = renderLoadState({ loading, loadError });
+  } else if (tasks.length === 0) {
     listContent = '<p class="empty-state">No hay tareas. Crea una</p>';
   } else if (visible.length === 0) {
     listContent = '<p class="empty-state">Ninguna tarea coincide con los filtros.</p>';
@@ -234,13 +267,18 @@ export function renderTasksView({ tasks, draft, editing, error, filters, deleteT
       <header class="tasks-hero">
         <div>
           <h2 class="tasks-hero__title">Tareas</h2>
-          <p class="tasks-hero__subtitle">Crea, edita y organiza el trabajo de esta sesión. Al recargar la página, esta lista se vacía.</p>
+          <p class="tasks-hero__subtitle">Crea, edita y organiza el trabajo. Las tareas se guardan en este navegador.</p>
         </div>
       </header>
+      ${
+        persistError
+          ? `<p class="form-error" role="alert"><i data-lucide="circle-alert"></i><span>${escapeHtml(persistError)}</span></p>`
+          : ""
+      }
       ${renderForm(draft, { editing, error })}
       <section class="task-panel" aria-labelledby="task-list-title">
         <h2 id="task-list-title">Lista</h2>
-        ${renderFilters(filters)}
+        ${loading || loadError ? "" : renderFilters(filters)}
         ${listContent}
       </section>
       ${renderDeleteModal(deleteTask)}

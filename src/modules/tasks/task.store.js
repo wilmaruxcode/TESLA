@@ -1,55 +1,94 @@
-const tasks = [];
-const listeners = new Set();
+import {
+  create as createRecord,
+  deleteTask as deleteRecord,
+  getAll,
+  getById,
+  update as updateRecord,
+} from "../../db/task.repository.js";
 
-function notify() {
-  const snapshot = listTasks();
-  listeners.forEach((listener) => listener(snapshot));
-}
+let cache = [];
+let loadGeneration = 0;
+let mutationGeneration = 0;
 
-export function listTasks() {
+function cloneTasks(tasks) {
   return tasks.map((task) => ({ ...task }));
 }
 
-export function createTask(value) {
+function markMutation() {
+  mutationGeneration += 1;
+}
+
+export function listTasks() {
+  return cloneTasks(cache);
+}
+
+export async function loadTasks() {
+  const generation = ++loadGeneration;
+  const mutationsAtStart = mutationGeneration;
+  const tasks = await getAll();
+
+  if (generation !== loadGeneration) {
+    return listTasks();
+  }
+
+  if (mutationsAtStart !== mutationGeneration) {
+    return loadTasks();
+  }
+
+  cache = cloneTasks(tasks);
+  return listTasks();
+}
+
+export async function createTask(value) {
   const task = {
     ...value,
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
   };
 
-  tasks.push(task);
-  notify();
-  return { ...task };
+  const stored = await createRecord(task);
+  cache = [...cache, stored];
+  markMutation();
+  return { ...stored };
 }
 
-export function updateTask(id, value) {
-  const index = tasks.findIndex((task) => task.id === id);
-  if (index === -1) {
+export async function updateTask(id, value) {
+  const current = cache.find((task) => task.id === id) ?? (await getById(id));
+
+  if (!current) {
     return null;
   }
 
-  tasks[index] = {
-    ...tasks[index],
+  const stored = await updateRecord({
+    ...current,
     ...value,
-    id: tasks[index].id,
-    createdAt: tasks[index].createdAt,
-  };
-  notify();
-  return { ...tasks[index] };
+    id: current.id,
+    createdAt: current.createdAt,
+  });
+
+  if (!stored) {
+    return null;
+  }
+
+  cache = cache.map((task) => (task.id === id ? stored : task));
+  markMutation();
+  return { ...stored };
 }
 
-export function deleteTask(id) {
-  const index = tasks.findIndex((task) => task.id === id);
-  if (index === -1) {
+export async function deleteTask(id) {
+  const removed = await deleteRecord(id);
+
+  if (!removed) {
     return false;
   }
 
-  tasks.splice(index, 1);
-  notify();
+  cache = cache.filter((task) => task.id !== id);
+  markMutation();
   return true;
 }
 
-export function subscribeTasks(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+export function resetTaskCache() {
+  cache = [];
+  loadGeneration = 0;
+  mutationGeneration = 0;
 }

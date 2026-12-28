@@ -22,7 +22,21 @@ test("rechaza una tarea sin título", () => {
   assert.equal(result.message, "Debe ingresar un título para la tarea");
 });
 
-test("normaliza una tarea válida y deja proyecto y categoría vacíos", () => {
+test("acepta projectId en el borrador y normaliza vacío a null", () => {
+  const withProject = validateTaskDraft({
+    title: "T",
+    description: "",
+    priority: "normal",
+    status: "pending",
+    dueDate: "",
+    projectId: "proj-1",
+  });
+
+  assert.equal(withProject.ok, true);
+  assert.equal(withProject.value.projectId, "proj-1");
+});
+
+test("normaliza una tarea válida y deja categoría vacía", () => {
   const result = validateTaskDraft({
     title: "  Preparar informe ",
     description: " Revisar datos ",
@@ -52,6 +66,22 @@ test("marca como vencida una tarea abierta con fecha anterior", () => {
     displayStatus({ status: "completed", dueDate: "2026-12-20" }, today),
     "completed",
   );
+});
+
+test("filtra por identificador concreto de proyecto", () => {
+  const tasks = [
+    { id: "1", title: "A", status: "pending", priority: "normal", dueDate: null, projectId: "p1", categoryId: null },
+    { id: "2", title: "B", status: "pending", priority: "normal", dueDate: null, projectId: null, categoryId: null },
+  ];
+
+  const visible = filterTasks(tasks, {
+    status: "all",
+    priority: "all",
+    project: "p1",
+    category: "all",
+  }, today);
+
+  assert.deepEqual(visible.map((task) => task.id), ["1"]);
 });
 
 test("filtra por estado visible y prioridad", () => {

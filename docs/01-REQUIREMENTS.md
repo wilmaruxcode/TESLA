@@ -35,7 +35,7 @@
   - Cambiar la categoría del proyecto no modifica las categorías de sus tareas.
 - **RF11:** Editar proyecto (nombre, descripción, color opcional, categoría global opcional).
   - El color opcional del proyecto es un acento decorativo. Debe elegirse entre los valores permitidos en `docs/04-DESIGN-SYSTEM.md` y el nombre del proyecto debe mostrarse siempre en texto. No puede reintroducir el naranja `#F59E0B` como color de marca.
-- **RF12:** Eliminar proyecto (con confirmación).
+- **RF12:** Eliminar proyecto (con confirmación). Las tareas vinculadas se conservan y quedan sin proyecto (`projectId = null`); no se eliminan tareas.
   - **Criterio:** Si el proyecto tiene tareas asociadas, preguntar al usuario si desea eliminar también esas tareas o cancelar.
 - **RF13:** Al seleccionar un proyecto, ver tareas filtradas solo de ese proyecto.
   - **Criterio:** La lista de tareas muestra solo las vinculadas al proyecto seleccionado. Se puede volver a “Todos los proyectos” para lista completa.

@@ -25,6 +25,7 @@ export function emptyTaskDraft() {
     priority: "normal",
     status: "pending",
     dueDate: "",
+    projectId: "",
   };
 }
 
@@ -67,6 +68,8 @@ export function validateTaskDraft(draft) {
   }
 
   const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(draft.dueDate ?? "") ? draft.dueDate : null;
+  const rawProjectId = String(draft.projectId ?? "").trim();
+  const projectId = rawProjectId === "" ? null : rawProjectId;
 
   return {
     ok: true,
@@ -76,7 +79,7 @@ export function validateTaskDraft(draft) {
       priority: PRIORITY_IDS.has(draft.priority) ? draft.priority : "normal",
       status: STATUS_IDS.has(draft.status) ? draft.status : "pending",
       dueDate,
-      projectId: null,
+      projectId,
       categoryId: null,
     },
   };
@@ -87,7 +90,12 @@ export function filterTasks(tasks, filters, today = todayIso()) {
     const visibleStatus = displayStatus(task, today);
     const statusOk = filters.status === "all" || visibleStatus === filters.status;
     const priorityOk = filters.priority === "all" || task.priority === filters.priority;
-    const projectOk = filters.project === "all" || (filters.project === "none" && !task.projectId);
+    const projectOk =
+      filters.project === "all" ||
+      (filters.project === "none" && !task.projectId) ||
+      (filters.project !== "all" &&
+        filters.project !== "none" &&
+        task.projectId === filters.project);
     const categoryOk = filters.category === "all" || (filters.category === "none" && !task.categoryId);
     return statusOk && priorityOk && projectOk && categoryOk;
   });

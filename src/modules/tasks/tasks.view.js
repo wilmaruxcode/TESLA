@@ -33,7 +33,19 @@ function optionList(options, selected, extra = []) {
     .join("");
 }
 
-function renderForm(draft, { editing, error }) {
+function renderProjectOptions(projects, selectedId) {
+  return projects
+    .map((project) => {
+      const selected = project.id === selectedId ? " selected" : "";
+      const swatch = project.color
+        ? ` data-color="${escapeHtml(project.color)}"`
+        : "";
+      return `<option value="${escapeHtml(project.id)}"${selected}${swatch}>${escapeHtml(project.name)}</option>`;
+    })
+    .join("");
+}
+
+function renderForm(draft, { editing, error, projects }) {
   const titleId = "task-title";
   const errorId = "task-title-error";
   const describedBy = error ? ` aria-describedby="${errorId}"` : "";
@@ -75,7 +87,8 @@ function renderForm(draft, { editing, error }) {
         <div class="field">
           <label for="task-project">Proyecto</label>
           <select id="task-project" name="projectId">
-            <option value="">Sin proyecto</option>
+            <option value=""${!draft.projectId ? " selected" : ""}>Sin proyecto</option>
+            ${renderProjectOptions(projects, draft.projectId)}
           </select>
         </div>
         <div class="field">
@@ -97,7 +110,14 @@ function renderForm(draft, { editing, error }) {
   `;
 }
 
-function renderFilters(filters) {
+function renderFilters(filters, projects) {
+  const projectOptions = projects
+    .map((project) => {
+      const selected = filters.project === project.id ? " selected" : "";
+      return `<option value="${escapeHtml(project.id)}"${selected}>${escapeHtml(project.name)}</option>`;
+    })
+    .join("");
+
   return `
     <form class="task-filters" aria-label="Filtrar tareas">
       <div class="field">
@@ -117,6 +137,7 @@ function renderFilters(filters) {
         <select id="filter-project" data-filter="project">
           <option value="all"${filters.project === "all" ? " selected" : ""}>Todos los proyectos</option>
           <option value="none"${filters.project === "none" ? " selected" : ""}>Sin proyecto</option>
+          ${projectOptions}
         </select>
       </div>
       <div class="field">
@@ -137,7 +158,20 @@ const DISPLAY_FILTERS = [
   { id: "overdue", label: "Vencida" },
 ];
 
-function renderTaskCard(task, today) {
+function projectLabel(task, projectById) {
+  if (!task.projectId) {
+    return "Sin proyecto";
+  }
+
+  const project = projectById.get(task.projectId);
+  if (!project) {
+    return "Proyecto no disponible";
+  }
+
+  return project.name;
+}
+
+function renderTaskCard(task, today, projectById) {
   const visibleStatus = displayStatus(task, today);
   const due = formatDisplayDate(task.dueDate);
   const description = task.description
@@ -153,7 +187,7 @@ function renderTaskCard(task, today) {
           <li><span class="badge badge--${escapeHtml(task.priority)}">${escapeHtml(priorityLabel(task.priority))}</span></li>
           <li><span class="badge badge--${escapeHtml(visibleStatus)}">${escapeHtml(statusLabel(visibleStatus))}</span></li>
           <li>${due ? `Vence ${escapeHtml(due)}` : "Sin fecha"}</li>
-          <li>Sin proyecto</li>
+          <li>${escapeHtml(projectLabel(task, projectById))}</li>
           <li>Sin categoría</li>
         </ul>
       </div>
@@ -177,7 +211,7 @@ function renderTaskCard(task, today) {
   `;
 }
 
-function renderSections(tasks, today) {
+function renderSections(tasks, today, projectById) {
   return SECTIONS.map((section) => {
     const items = tasks
       .filter((task) => displayStatus(task, today) === section.id)
@@ -191,7 +225,7 @@ function renderSections(tasks, today) {
       <section class="task-section" aria-labelledby="section-${section.id}">
         <h3 id="section-${section.id}">${section.title}</h3>
         <div class="task-list">
-          ${items.map((task) => renderTaskCard(task, today)).join("")}
+          ${items.map((task) => renderTaskCard(task, today, projectById)).join("")}
         </div>
       </section>
     `;
@@ -239,6 +273,7 @@ function renderLoadState({ loading, loadError }) {
 
 export function renderTasksView({
   tasks,
+  projects = [],
   draft,
   editing,
   error,
@@ -248,7 +283,9 @@ export function renderTasksView({
   loading = false,
   loadError = "",
   persistError = "",
+  projectFilterNotice = "",
 }) {
+  const projectById = new Map(projects.map((project) => [project.id, project]));
   const visible = filterTasks(tasks, filters, today).sort(compareTasks);
   let listContent = "";
 
@@ -259,8 +296,12 @@ export function renderTasksView({
   } else if (visible.length === 0) {
     listContent = '<p class="empty-state">Ninguna tarea coincide con los filtros.</p>';
   } else {
-    listContent = renderSections(visible, today);
+    listContent = renderSections(visible, today, projectById);
   }
+
+  const filterNotice = projectFilterNotice
+    ? `<p class="tasks-filter-notice" role="status">${escapeHtml(projectFilterNotice)}</p>`
+    : "";
 
   return `
     <div class="tasks">
@@ -268,6 +309,7 @@ export function renderTasksView({
         <div>
           <h2 class="tasks-hero__title">Tareas</h2>
           <p class="tasks-hero__subtitle">Crea, edita y organiza el trabajo. Las tareas se guardan en este navegador.</p>
+          ${filterNotice}
         </div>
       </header>
       ${
@@ -275,10 +317,10 @@ export function renderTasksView({
           ? `<p class="form-error" role="alert"><i data-lucide="circle-alert"></i><span>${escapeHtml(persistError)}</span></p>`
           : ""
       }
-      ${renderForm(draft, { editing, error })}
+      ${renderForm(draft, { editing, error, projects })}
       <section class="task-panel" aria-labelledby="task-list-title">
         <h2 id="task-list-title">Lista</h2>
-        ${loading || loadError ? "" : renderFilters(filters)}
+        ${loading || loadError ? "" : renderFilters(filters, projects)}
         ${listContent}
       </section>
       ${renderDeleteModal(deleteTask)}

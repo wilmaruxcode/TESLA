@@ -8,6 +8,7 @@ import {
   closeDatabase,
   openDatabase,
   setIndexedDBFactory,
+  PROJECT_INDEXES,
   TASK_INDEXES,
 } from "../src/db/database.js";
 import {
@@ -53,20 +54,27 @@ test("adaptador: abre la base tesla y crea el almacén de tareas", async () => {
   const schema = adapter.inspect();
 
   assert.equal(db.name, "tesla");
-  assert.equal(schema.version, 1);
-  assert.deepEqual(schema.stores, ["tasks"]);
+  assert.equal(schema.version, 2);
+  assert.deepEqual(schema.stores.sort(), ["projects", "tasks"]);
 });
 
 test("adaptador: crea índices no únicos para projectId, dueDate, status y categoryId", async () => {
   const adapter = setupAdapter();
   await openDatabase();
-  const indexes = adapter.inspect().indexes;
+  const indexes = adapter.inspect().indexes.filter((index) => index.store === "tasks");
 
   assert.deepEqual(
     indexes.map((index) => index.name).sort(),
     TASK_INDEXES.map((index) => index.name).sort(),
   );
   assert.equal(indexes.every((index) => index.unique === false), true);
+
+  const projectIndexes = adapter.inspect().indexes.filter((index) => index.store === "projects");
+  assert.deepEqual(
+    projectIndexes.map((index) => index.name).sort(),
+    PROJECT_INDEXES.map((index) => index.name).sort(),
+  );
+  assert.equal(projectIndexes.find((index) => index.name === "name")?.unique, true);
 });
 
 test("adaptador: inserta y lee una tarea", async () => {

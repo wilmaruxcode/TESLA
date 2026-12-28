@@ -45,6 +45,23 @@ Ejecución automatizada con `node --test` (sin Jest; runner nativo de Node).
 - Node: 25 aprobadas, 1 omitida, 0 fallidas.
 - Navegador (nativo): 4 aprobadas.
 
+### Hito 5 — proyectos, migración v2 y descripción
+
+Ejecución con `node --test`:
+
+- **Descripción de proyecto** (`tests/project-description.test.js`): crear/editar/vaciar descripción, combinaciones con nombre y color, persistencia tras cerrar DB, actualización fallida, integración store con draft obsoleto en memoria.
+- **Lógica** (`tests/project-logic.test.js`): validación, colores, progreso, lectura de borrador de formulario.
+- **Repositorio** (`tests/project-repository.adapter.test.js`): CRUD, unicidad, asociación transaccional, eliminación atómica.
+- **Concurrencia** (`tests/project-store.concurrency.test.js`, `tests/task-store.concurrency.test.js`).
+- **Migración** (`tests/database-migration.test.js`): v1→v2 conservando tareas; instalación nueva v2.
+- **Router** (`tests/router.test.js`): `#/tasks?projectId=`.
+- **Vista** (`tests/projects-view.test.js`): render compacto y formulario.
+
+**Resultados al cierre del Hito 5 (27/12/2026):**
+
+- Node: **57** aprobadas, **1** omitida (`task-repository.native.test.js` sin `indexedDB` en Node), **0** fallidas.
+- Navegador manual en orígenes aislados `127.0.0.1:4176` (CRUD y descripción) y `4177` (migración v1 sintética).
+
 ### Pruebas de interfaz y accesibilidad
 
 - **Responsive:** Cambiar el tamaño de ventana a móviles/tablets (320px, 768px) y asegurar que la UI se adapta (sidebar colapsa en menú, tablas se ajustan).

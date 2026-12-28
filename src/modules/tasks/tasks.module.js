@@ -1,4 +1,6 @@
+import { readRouteSearchParams } from "../../core/router.js";
 import { renderShellIcons } from "../../components/icons.js";
+import { listProjects, loadProjects } from "../projects/project.store.js";
 import {
   emptyTaskDraft,
   todayIso,
@@ -22,11 +24,34 @@ function readDraft(form) {
     priority: String(data.get("priority") ?? "normal"),
     status: String(data.get("status") ?? "pending"),
     dueDate: String(data.get("dueDate") ?? ""),
+    projectId: String(data.get("projectId") ?? ""),
   };
 }
 
 function persistMessage(error) {
   return error?.message || "No se pudieron guardar los cambios de las tareas.";
+}
+
+function applyProjectFilterFromRoute(projects) {
+  const params = readRouteSearchParams();
+  const projectId = params.get("projectId");
+
+  if (!projectId) {
+    return { filters: emptyFilters(), notice: "" };
+  }
+
+  const project = projects.find((item) => item.id === projectId);
+  if (!project) {
+    return {
+      filters: { ...emptyFilters(), project: projectId },
+      notice: "El proyecto del filtro ya no existe. No se muestran tareas de otros proyectos.",
+    };
+  }
+
+  return {
+    filters: { ...emptyFilters(), project: projectId },
+    notice: `Filtrando por el proyecto «${project.name}».`,
+  };
 }
 
 export function mountTasks(container) {
@@ -40,7 +65,9 @@ export function mountTasks(container) {
     persistError: "",
     loadError: "",
     loading: true,
+    projectsLoading: true,
     filters: emptyFilters(),
+    projectFilterNotice: "",
     deleteId: null,
     deleteTriggerId: null,
     restoreFocus: null,
@@ -101,8 +128,11 @@ export function mountTasks(container) {
     }
 
     const tasks = listTasks();
+    const projects = listProjects();
+
     view.innerHTML = renderTasksView({
       tasks,
+      projects,
       draft: ui.draft,
       editing: Boolean(ui.editingId),
       error: ui.error,
@@ -110,8 +140,9 @@ export function mountTasks(container) {
       filters: ui.filters,
       deleteTask: tasks.find((task) => task.id === ui.deleteId) ?? null,
       today: todayIso(),
-      loading: ui.loading,
+      loading: ui.loading || ui.projectsLoading,
       loadError: ui.loadError,
+      projectFilterNotice: ui.projectFilterNotice,
     });
     renderShellIcons(view);
     setDeleteModalIsolation(Boolean(ui.deleteId));
@@ -125,28 +156,46 @@ export function mountTasks(container) {
     }
   };
 
+  const syncRouteProjectFilter = () => {
+    const projects = listProjects();
+    const applied = applyProjectFilterFromRoute(projects);
+    ui.filters = applied.filters;
+    ui.projectFilterNotice = applied.notice;
+  };
+
   const refreshFromStore = async () => {
     const token = ++loadToken;
     ui.loading = true;
+    ui.projectsLoading = true;
     ui.loadError = "";
     render();
 
     try {
-      await loadTasks();
+      await Promise.all([loadTasks(), loadProjects()]);
       if (!active || token !== loadToken) {
         return;
       }
       ui.loading = false;
+      ui.projectsLoading = false;
+      syncRouteProjectFilter();
       render();
     } catch (error) {
       if (!active || token !== loadToken) {
         return;
       }
       ui.loading = false;
+      ui.projectsLoading = false;
       ui.loadError = persistMessage(error);
       render();
     }
   };
+
+  const onHashChange = () => {
+    syncRouteProjectFilter();
+    render();
+  };
+
+  window.addEventListener("hashchange", onHashChange);
 
   view.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -177,6 +226,8 @@ export function mountTasks(container) {
         await createTask(result.value);
       }
 
+      await loadProjects();
+
       ui.draft = emptyTaskDraft();
       ui.editingId = null;
       ui.error = "";
@@ -199,6 +250,12 @@ export function mountTasks(container) {
     if (filter && target instanceof HTMLSelectElement) {
       ui.filters = { ...ui.filters, [filter]: target.value };
       ui.draft = readDraftFromForm();
+      if (filter === "project") {
+        ui.projectFilterNotice =
+          target.value !== "all" && target.value !== "none"
+            ? `Filtrando por el proyecto «${listProjects().find((p) => p.id === target.value)?.name ?? ""}».`
+            : "";
+      }
       render();
       return;
     }
@@ -227,6 +284,7 @@ export function mountTasks(container) {
           throw new Error("No se encontró la tarea para actualizar.");
         }
 
+        await loadProjects();
         ui.draft = readDraftFromForm();
         render();
       } catch (error) {
@@ -266,6 +324,7 @@ export function mountTasks(container) {
         priority: task.priority,
         status: task.status,
         dueDate: task.dueDate ?? "",
+        projectId: task.projectId ?? "",
       };
       render({ focus: "title" });
       return;
@@ -305,6 +364,8 @@ export function mountTasks(container) {
         if (!removed) {
           throw new Error("No se encontró la tarea para eliminar.");
         }
+
+        await loadProjects();
 
         if (ui.editingId === removedId) {
           ui.editingId = null;
@@ -369,5 +430,6 @@ export function mountTasks(container) {
 
   return () => {
     active = false;
+    window.removeEventListener("hashchange", onHashChange);
   };
 }

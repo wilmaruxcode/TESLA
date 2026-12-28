@@ -1,6 +1,7 @@
 import { focusMainContent, startRouter } from "../core/router.js";
 import { mountDashboard } from "../modules/dashboard/dashboard.module.js";
 import { mountTasks } from "../modules/tasks/tasks.module.js";
+import { mountProjects } from "../modules/projects/projects.module.js";
 import { renderShellIcons } from "./icons.js";
 
 const NAV_ITEMS = [
@@ -139,8 +140,12 @@ export function mountAppShell(root) {
     });
   };
 
+  let disposeModule = null;
+
   const showRoute = (route) => {
     clearShellInert();
+    disposeModule?.();
+    disposeModule = null;
     title.textContent = route.title;
     document.title = `TESLA · ${route.title}`;
 
@@ -158,7 +163,9 @@ export function mountAppShell(root) {
     if (route.id === "dashboard") {
       mountDashboard(outlet);
     } else if (route.id === "tasks") {
-      mountTasks(outlet);
+      disposeModule = mountTasks(outlet);
+    } else if (route.id === "projects") {
+      disposeModule = mountProjects(outlet);
     } else {
       outlet.innerHTML = `
         <section class="placeholder-panel">

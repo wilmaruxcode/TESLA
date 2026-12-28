@@ -41,7 +41,7 @@ TESLA almacenará las siguientes entidades en IndexedDB (claves y relaciones):
 
 - Una tarea puede pertenecer a un solo proyecto (`projectId`).
 - Un proyecto tiene 0 o más tareas (unidireccional: las tareas referencian al proyecto).
-- Si se elimina un proyecto, se pregunta al usuario si desea eliminar también las tareas asociadas o cancelar. La recomendación de producto es eliminarlas junto con el proyecto solo tras esa confirmación.
+- Si se elimina un proyecto (Hito 5), se pide confirmación, se informa cuántas tareas están vinculadas, se elimina el proyecto y todas las tareas asociadas quedan con `projectId = null`. Las tareas nunca se borran como consecuencia de eliminar un proyecto.
 - Las notas son independientes en V1.
 - Las categorías son globales. Tareas y proyectos comparten el mismo catálogo `categories`.
 - Una tarea o un proyecto referencia cero o una categoría (`categoryId`). `null` significa sin categoría.

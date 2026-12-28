@@ -1,12 +1,18 @@
 export const DB_NAME = "tesla";
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 export const TASK_STORE = "tasks";
+export const PROJECT_STORE = "projects";
 
 export const TASK_INDEXES = [
   { name: "projectId", keyPath: "projectId" },
   { name: "dueDate", keyPath: "dueDate" },
   { name: "status", keyPath: "status" },
   { name: "categoryId", keyPath: "categoryId" },
+];
+
+export const PROJECT_INDEXES = [
+  { name: "categoryId", keyPath: "categoryId", unique: false },
+  { name: "name", keyPath: "name", unique: true },
 ];
 
 let idbFactory = globalThis.indexedDB ?? null;
@@ -34,26 +40,34 @@ function requestToPromise(request, messages) {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => {
-      reject(new DatabaseError(messages.error, request.error));
+      const name = request.error?.name ?? "";
+      const constraint =
+        name === "ConstraintError"
+          ? new DatabaseError(messages.constraint ?? messages.error, request.error)
+          : null;
+      reject(constraint ?? new DatabaseError(messages.error, request.error));
     };
   });
 }
 
-function upgradeDatabase(db) {
-  const store = db.objectStoreNames.contains(TASK_STORE)
-    ? null
-    : db.createObjectStore(TASK_STORE, { keyPath: "id" });
-
-  const taskStore = store ?? null;
-  if (!taskStore) {
-    return;
-  }
-
-  TASK_INDEXES.forEach((index) => {
-    if (!taskStore.indexNames.contains(index.name)) {
-      taskStore.createIndex(index.name, index.keyPath, { unique: false });
+function ensureIndexes(store, indexes) {
+  indexes.forEach((index) => {
+    if (!store.indexNames.contains(index.name)) {
+      store.createIndex(index.name, index.keyPath, { unique: Boolean(index.unique) });
     }
   });
+}
+
+function upgradeDatabase(db, _oldVersion, transaction) {
+  const taskStore = db.objectStoreNames.contains(TASK_STORE)
+    ? transaction.objectStore(TASK_STORE)
+    : db.createObjectStore(TASK_STORE, { keyPath: "id" });
+  ensureIndexes(taskStore, TASK_INDEXES);
+
+  const projectStore = db.objectStoreNames.contains(PROJECT_STORE)
+    ? transaction.objectStore(PROJECT_STORE)
+    : db.createObjectStore(PROJECT_STORE, { keyPath: "id" });
+  ensureIndexes(projectStore, PROJECT_INDEXES);
 }
 
 function attachConnectionHandlers(db) {
@@ -108,8 +122,8 @@ export function openDatabase() {
       return;
     }
 
-    request.onupgradeneeded = () => {
-      upgradeDatabase(request.result);
+    request.onupgradeneeded = (event) => {
+      upgradeDatabase(request.result, event.oldVersion, event.target.transaction);
     };
 
     request.onblocked = () => {
@@ -136,6 +150,13 @@ export function openDatabase() {
         return;
       }
 
+      if (!db.objectStoreNames.contains(PROJECT_STORE)) {
+        opening = null;
+        db.close();
+        reject(new DatabaseError("La base de datos de TESLA no contiene el almacén de proyectos."));
+        return;
+      }
+
       attachConnectionHandlers(db);
       connection = db;
       opening = null;
@@ -146,44 +167,91 @@ export function openDatabase() {
   return opening;
 }
 
-export async function runTaskTransaction(mode, executor) {
+async function runStoreTransaction(storeName, mode, label, executor) {
   const db = await openDatabase();
 
   let transaction;
 
   try {
-    transaction = db.transaction(TASK_STORE, mode);
+    transaction = db.transaction(storeName, mode);
   } catch (error) {
-    throw new DatabaseError("No se pudo iniciar una transacción de tareas.", error);
+    throw new DatabaseError(`No se pudo iniciar una transacción de ${label}.`, error);
   }
 
-  const completed = new Promise((resolve, reject) => {
-    transaction.oncomplete = () => resolve();
-    transaction.onabort = () => {
-      reject(new DatabaseError("La transacción de tareas se abortó.", transaction.error));
-    };
-    transaction.onerror = () => {
-      reject(new DatabaseError("La transacción de tareas falló.", transaction.error));
-    };
-  });
+  const completed = waitForTransaction(transaction, label);
 
   try {
-    const result = await executor(transaction.objectStore(TASK_STORE), requestToPromise);
+    const result = await executor(transaction.objectStore(storeName), requestToPromise);
     await completed;
     return result;
   } catch (error) {
-    try {
-      transaction.abort();
-    } catch {
-      // La transacción ya pudo haber terminado o abortado.
-    }
-
-    await completed.catch(() => {});
+    abortTransaction(transaction, completed);
 
     if (error instanceof DatabaseError) {
       throw error;
     }
 
-    throw new DatabaseError("La operación de tareas falló.", error);
+    throw error;
+  }
+}
+
+function waitForTransaction(transaction, label) {
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => {
+      reject(new DatabaseError(`La transacción de ${label} se abortó.`, transaction.error));
+    };
+    transaction.onerror = () => {
+      reject(new DatabaseError(`La transacción de ${label} falló.`, transaction.error));
+    };
+  });
+}
+
+function abortTransaction(transaction, completed) {
+  try {
+    transaction.abort();
+  } catch {
+    // La transacción ya pudo haber terminado.
+  }
+
+  completed.catch(() => {});
+}
+
+export async function runTaskTransaction(mode, executor) {
+  return runStoreTransaction(TASK_STORE, mode, "tareas", executor);
+}
+
+export async function runProjectTransaction(mode, executor) {
+  return runStoreTransaction(PROJECT_STORE, mode, "proyectos", executor);
+}
+
+export async function runStoresTransaction(storeNames, mode, executor) {
+  const db = await openDatabase();
+  const label = storeNames.join("+");
+  let transaction;
+
+  try {
+    transaction = db.transaction(storeNames, mode);
+  } catch (error) {
+    throw new DatabaseError(`No se pudo iniciar una transacción de ${label}.`, error);
+  }
+
+  const completed = waitForTransaction(transaction, label);
+  const stores = Object.fromEntries(
+    storeNames.map((name) => [name, transaction.objectStore(name)]),
+  );
+
+  try {
+    const result = await executor(stores, requestToPromise);
+    await completed;
+    return result;
+  } catch (error) {
+    abortTransaction(transaction, completed);
+
+    if (error instanceof DatabaseError) {
+      throw error;
+    }
+
+    throw error;
   }
 }

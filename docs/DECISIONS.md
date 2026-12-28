@@ -79,6 +79,27 @@ Contradicciones corregidas:
 - El texto muted `#77818A` se retira para texto normal porque da 4.45:1 sobre `#15191D`.
 - La accesibilidad mínima pasa de una mención genérica a WCAG 2.2 AA.
 
+## Decisión registrada: eliminación de proyectos (Hito 5)
+
+Fecha de registro: 2026-12-27.
+Estado: implementada. **Hito 5 cerrado el 27/12/2026.**
+
+- Al eliminar un proyecto se ejecuta `deleteProjectAndUnlinkTasks` en una sola transacción IndexedDB sobre `projects` y `tasks`.
+- Las tareas vinculadas conservan título, estado, fechas y categoría; solo cambia `projectId` a `null`.
+- El progreso del proyecto es calculado (`completed / total`) y no se persiste.
+- El nombre de proyecto es único tras recortar espacios y comparar sin distinguir mayúsculas. El índice único `name` en IndexedDB protege duplicados exactos.
+- IndexedDB pasa a la versión `2` con el almacén `projects` (`categoryId` index no único, `name` index único).
+- La coherencia entre cachés de tareas y proyectos se actualiza con `refreshTasksAndProjects()` y recargas dirigidas tras mutaciones cruzadas.
+
+## Decisión registrada: borrador del formulario de proyecto (cierre Hito 5)
+
+Fecha de registro: 2026-12-27.
+Estado: implementada.
+
+- El estado `ui.draft` del módulo Proyectos se sincroniza con el DOM del formulario (`readProjectFormDraft`) antes de cada `render()` en modo `form`, y en los eventos `input` y `change` del formulario.
+- Motivo: un render disparado por la carga concurrente de proyectos/tareas reemplazaba el formulario con un borrador obsoleto; la descripción editada podía perderse en pantalla y persistirse el valor antiguo si el usuario guardaba tras un re-render intermedio.
+- La lectura del formulario en `submit` sigue siendo la fuente de verdad al guardar; la sincronización evita pérdida visual y coherencia del borrador en memoria.
+
 ## Decisión registrada: persistencia de tareas del Hito 4
 
 Fecha de registro: 2026-12-27.
@@ -100,6 +121,6 @@ Estado: implementada. **Hito 4 cerrado el 27/12/2026** tras verificación y publ
 - **Internationalización:** Por ahora solo español. ¿Se requiere otro idioma más adelante?
 - **Plan de pruebas:** El plan aspira a cubrir funciones críticas y menciona >80% como ideal. Falta confirmar si ese porcentaje es obligatorio.
 - **Límite de datos:** Los índices de IndexedDB están definidos. Falta confirmar si hay que soportar volúmenes muy grandes o si basta el volumen moderado ya asumido (<100 proyectos, <1000 tareas).
-- **Eliminación de proyecto con tareas:** Los requisitos piden preguntar si se eliminan también las tareas o se cancela. El modelo de datos recomienda la cascada solo como opción. Se mantiene la pregunta al usuario como comportamiento obligatorio.
+- **Eliminación de proyecto con tareas:** Resuelto en el Hito 5. Se elimina el proyecto tras confirmación, se desvinculan las tareas (`projectId = null`) y se conservan todos los demás datos. No hay borrado en cascada de tareas.
 
 Estas decisiones pendientes no bloquean la lectura del Design System oscuro. Sí bloquean inventar una paleta clara o un hex de borde nuevo. Las reglas de categorías globales, independencia y eliminación ya están aprobadas.

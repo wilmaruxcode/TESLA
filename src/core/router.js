@@ -8,9 +8,23 @@ export const ROUTES = {
   settings: { id: "settings", title: "Configuración" },
 };
 
+function hashWithoutLeading() {
+  return window.location.hash.replace(/^#\//, "");
+}
+
 export function readRouteId() {
-  const id = window.location.hash.replace(/^#\//, "").split(/[/?#]/)[0];
+  const id = hashWithoutLeading().split(/[/?#]/)[0];
   return Object.hasOwn(ROUTES, id) ? id : "";
+}
+
+export function readRouteSearchParams() {
+  const hash = window.location.hash;
+  const queryIndex = hash.indexOf("?");
+  if (queryIndex === -1) {
+    return new URLSearchParams();
+  }
+
+  return new URLSearchParams(hash.slice(queryIndex + 1));
 }
 
 export function focusMainContent() {

@@ -50,3 +50,14 @@
   --icon-control-size: 16px;
   --icon-stroke: 1.75px;
 }
+
+[data-theme="light"] {
+  --color-background: #eef1f3;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f6f8f9;
+  --color-border: #c5ccd3;
+  --color-text-primary: #15191d;
+  --color-text-secondary: #4b5560;
+  --color-on-primary: #15191d;
+  --color-on-secondary: #15191d;
+}

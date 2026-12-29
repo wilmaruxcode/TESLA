@@ -23,7 +23,7 @@
 - **Eliminación de categorías:** Al eliminar una categoría en uso se pide confirmación y se informa cuántas tareas y proyectos están asociados. Tras confirmar, todos los elementos afectados se desvinculan con `categoryId = null`. Las tareas y los proyectos se conservan íntegramente. No se elimina información histórica ni otros datos relacionados.
 - **Formato de fecha y hora:** Interfaz en `DD/MM/YYYY` y reloj de 24 h. Almacenamiento en ISO.
 - **Tema claro:** Habrá interruptor oscuro/claro en Configuración. El tema por defecto es oscuro. La paleta clara todavía no está definida.
-- **Notas:** Independientes en V1. No se vinculan a proyectos ni a tareas.
+- **Notas:** En el cierre multi-hito (dic 2026) se amplió el modelo con `projectId` y `taskId` opcionales y mutuamente excluyentes, validados al guardar. Eliminar proyecto o tarea no borra la nota; referencias inválidas se ignoran al mostrar.
 - **Cumplimiento:** Responsive, desde 320px, con navegación por teclado.
 
 ## Decisión registrada: categorías globales

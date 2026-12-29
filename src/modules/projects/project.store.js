@@ -64,7 +64,7 @@ export async function updateProject(id, value) {
     ...value,
     id: current.id,
     createdAt: current.createdAt,
-    categoryId: null,
+    categoryId: value.categoryId ?? current.categoryId ?? null,
   });
 
   if (!stored) {

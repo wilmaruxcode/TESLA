@@ -27,12 +27,14 @@ export function toStoredProject(project) {
     throw new Error(colorResult.message);
   }
 
+  const categoryId = project.categoryId == null || project.categoryId === "" ? null : String(project.categoryId);
+
   const stored = {
     id: project.id,
     name,
     description: String(project.description ?? ""),
     color: colorResult.value,
-    categoryId: null,
+    categoryId,
     createdAt: String(project.createdAt ?? ""),
   };
 

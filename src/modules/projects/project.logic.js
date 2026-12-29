@@ -24,6 +24,7 @@ export function emptyProjectDraft() {
     name: "",
     description: "",
     color: "",
+    categoryId: "",
   };
 }
 
@@ -42,6 +43,7 @@ export function readProjectFormDraft(form) {
     name: String(data.get("name") ?? ""),
     description: String(data.get("description") ?? ""),
     color,
+    categoryId: String(data.get("categoryId") ?? ""),
   };
 }
 
@@ -70,13 +72,15 @@ export function validateProjectDraft(draft) {
     return colorResult;
   }
 
+  const rawCategoryId = String(draft.categoryId ?? "").trim();
+
   return {
     ok: true,
     value: {
       name: trimmedName,
       description: String(draft.description ?? "").trim(),
       color: colorResult.value,
-      categoryId: null,
+      categoryId: rawCategoryId || null,
     },
   };
 }

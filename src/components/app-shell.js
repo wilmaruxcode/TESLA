@@ -1,17 +1,22 @@
 import { focusMainContent, startRouter } from "../core/router.js";
 import { mountDashboard } from "../modules/dashboard/dashboard.module.js";
 import { mountTasks } from "../modules/tasks/tasks.module.js";
+import { mountCalendar } from "../modules/calendar/calendar.module.js";
+import { mountNotes } from "../modules/notes/notes.module.js";
 import { mountProjects } from "../modules/projects/projects.module.js";
+import { mountSettings } from "../modules/settings/settings.module.js";
+import { mountStats } from "../modules/stats/stats.module.js";
+import { t } from "../core/i18n.js";
 import { renderShellIcons } from "./icons.js";
 
 const NAV_ITEMS = [
-  { id: "dashboard", label: "Dashboard", icon: "layout-dashboard" },
-  { id: "tasks", label: "Tareas", icon: "list-todo" },
-  { id: "projects", label: "Proyectos", icon: "folder-kanban" },
-  { id: "calendar", label: "Calendario", icon: "calendar" },
-  { id: "notes", label: "Notas", icon: "sticky-note" },
-  { id: "stats", label: "Estadísticas", icon: "chart-column" },
-  { id: "settings", label: "Configuración", icon: "settings" },
+  { id: "dashboard", labelKey: "nav.dashboard", icon: "layout-dashboard" },
+  { id: "tasks", labelKey: "nav.tasks", icon: "list-todo" },
+  { id: "projects", labelKey: "nav.projects", icon: "folder-kanban" },
+  { id: "calendar", labelKey: "nav.calendar", icon: "calendar" },
+  { id: "notes", labelKey: "nav.notes", icon: "sticky-note" },
+  { id: "stats", labelKey: "nav.stats", icon: "chart-column" },
+  { id: "settings", labelKey: "nav.settings", icon: "settings" },
 ];
 
 function renderNavItems() {
@@ -20,7 +25,7 @@ function renderNavItems() {
       <li>
         <a class="nav-item" href="#/${item.id}">
           <i data-lucide="${item.icon}"></i>
-          <span>${item.label}</span>
+          <span data-i18n="${item.labelKey}">${t(item.labelKey)}</span>
         </a>
       </li>
     `;
@@ -166,6 +171,14 @@ export function mountAppShell(root) {
       disposeModule = mountTasks(outlet);
     } else if (route.id === "projects") {
       disposeModule = mountProjects(outlet);
+    } else if (route.id === "calendar") {
+      disposeModule = mountCalendar(outlet);
+    } else if (route.id === "notes") {
+      disposeModule = mountNotes(outlet);
+    } else if (route.id === "stats") {
+      disposeModule = mountStats(outlet);
+    } else if (route.id === "settings") {
+      disposeModule = mountSettings(outlet);
     } else {
       outlet.innerHTML = `
         <section class="placeholder-panel">

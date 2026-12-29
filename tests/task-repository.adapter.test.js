@@ -54,8 +54,10 @@ test("adaptador: abre la base tesla y crea el almacén de tareas", async () => {
   const schema = adapter.inspect();
 
   assert.equal(db.name, "tesla");
-  assert.equal(schema.version, 2);
-  assert.deepEqual(schema.stores.sort(), ["projects", "tasks"]);
+  assert.equal(schema.version, 3);
+  assert.ok(schema.stores.includes("tasks"));
+  assert.ok(schema.stores.includes("projects"));
+  assert.ok(schema.stores.includes("events"));
 });
 
 test("adaptador: crea índices no únicos para projectId, dueDate, status y categoryId", async () => {

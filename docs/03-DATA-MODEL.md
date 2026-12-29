@@ -13,8 +13,8 @@ TESLA almacenará las siguientes entidades en IndexedDB (claves y relaciones):
   - Cambiar `Project.categoryId` no modifica el `categoryId` de sus tareas.
 - **Evento (events):** `{ id, title, date, note }` para calendario.
   - `id`, `title`, `date` (ISO), `note` (opcional). Esto permite añadir citas/recordatorios aparte de las tareas.
-- **Nota (notes):** `{ id, title, content, createdAt, updatedAt }`.
-  - Notas generales e independientes en V1. No se enlazan a proyectos ni a tareas.
+- **Nota (notes):** `{ id, title, content, projectId, taskId, createdAt, updatedAt }`.
+  - `projectId` y `taskId` son opcionales (`null`) y no pueden informarse a la vez. Las referencias se validan contra proyectos/tareas existentes al guardar.
 - **Preferencia (settings):** Configuraciones (objeto clave-valor). Ejemplo: `theme: "dark"`, `locale: "es"`.
 - **Categoría global (categories):** `{ id, name }`.
   - Catálogo único de la aplicación. `id` (string único), `name` (string, no vacío y único).

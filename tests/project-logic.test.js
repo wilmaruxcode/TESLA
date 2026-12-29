@@ -58,6 +58,7 @@ test("readProjectFormDraft ignora objetos que no son formulario HTML", () => {
     name: "",
     description: "",
     color: "",
+    categoryId: "",
   });
 });
 

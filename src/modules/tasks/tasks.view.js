@@ -45,7 +45,16 @@ function renderProjectOptions(projects, selectedId) {
     .join("");
 }
 
-function renderForm(draft, { editing, error, projects }) {
+function renderCategoryOptions(categories, selectedId) {
+  return categories
+    .map((category) => {
+      const selected = category.id === selectedId ? " selected" : "";
+      return `<option value="${escapeHtml(category.id)}"${selected}>${escapeHtml(category.name)}</option>`;
+    })
+    .join("");
+}
+
+function renderForm(draft, { editing, error, projects, categories = [] }) {
   const titleId = "task-title";
   const errorId = "task-title-error";
   const describedBy = error ? ` aria-describedby="${errorId}"` : "";
@@ -94,7 +103,8 @@ function renderForm(draft, { editing, error, projects }) {
         <div class="field">
           <label for="task-category">Categoría</label>
           <select id="task-category" name="categoryId">
-            <option value="">Sin categoría</option>
+            <option value=""${!draft.categoryId ? " selected" : ""}>Sin categoría</option>
+            ${renderCategoryOptions(categories, draft.categoryId)}
           </select>
         </div>
         <div class="task-form__actions">
@@ -110,7 +120,7 @@ function renderForm(draft, { editing, error, projects }) {
   `;
 }
 
-function renderFilters(filters, projects) {
+function renderFilters(filters, projects, categories = []) {
   const projectOptions = projects
     .map((project) => {
       const selected = filters.project === project.id ? " selected" : "";
@@ -145,6 +155,12 @@ function renderFilters(filters, projects) {
         <select id="filter-category" data-filter="category">
           <option value="all"${filters.category === "all" ? " selected" : ""}>Todas las categorías</option>
           <option value="none"${filters.category === "none" ? " selected" : ""}>Sin categoría</option>
+          ${categories
+            .map(
+              (category) =>
+                `<option value="${escapeHtml(category.id)}"${filters.category === category.id ? " selected" : ""}>${escapeHtml(category.name)}</option>`,
+            )
+            .join("")}
         </select>
       </div>
     </form>
@@ -274,6 +290,7 @@ function renderLoadState({ loading, loadError }) {
 export function renderTasksView({
   tasks,
   projects = [],
+  categories = [],
   draft,
   editing,
   error,
@@ -317,10 +334,10 @@ export function renderTasksView({
           ? `<p class="form-error" role="alert"><i data-lucide="circle-alert"></i><span>${escapeHtml(persistError)}</span></p>`
           : ""
       }
-      ${renderForm(draft, { editing, error, projects })}
+      ${renderForm(draft, { editing, error, projects, categories })}
       <section class="task-panel" aria-labelledby="task-list-title">
         <h2 id="task-list-title">Lista</h2>
-        ${loading || loadError ? "" : renderFilters(filters, projects)}
+        ${loading || loadError ? "" : renderFilters(filters, projects, categories)}
         ${listContent}
       </section>
       ${renderDeleteModal(deleteTask)}

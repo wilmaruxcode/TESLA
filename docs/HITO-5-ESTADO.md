@@ -1,7 +1,7 @@
 # Hito 5 — Proyectos: cierre
 
 **Fecha de cierre:** 27/12/2026  
-**Estado:** **CERRADO Y PUBLICADO**
+**Estado:** **CERRADO** (publicado en `66d122c`; verificado de nuevo en cierre multi-hito 29/12/2026)
 
 ## Resumen
 

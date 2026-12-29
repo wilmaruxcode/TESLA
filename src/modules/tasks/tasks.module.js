@@ -1,6 +1,7 @@
 import { readRouteSearchParams } from "../../core/router.js";
 import { renderShellIcons } from "../../components/icons.js";
 import { listProjects, loadProjects } from "../projects/project.store.js";
+import { listCategories, loadCategories } from "../settings/category.store.js";
 import {
   emptyTaskDraft,
   todayIso,
@@ -25,6 +26,7 @@ function readDraft(form) {
     status: String(data.get("status") ?? "pending"),
     dueDate: String(data.get("dueDate") ?? ""),
     projectId: String(data.get("projectId") ?? ""),
+    categoryId: String(data.get("categoryId") ?? ""),
   };
 }
 
@@ -133,6 +135,7 @@ export function mountTasks(container) {
     view.innerHTML = renderTasksView({
       tasks,
       projects,
+      categories: listCategories(),
       draft: ui.draft,
       editing: Boolean(ui.editingId),
       error: ui.error,
@@ -171,7 +174,7 @@ export function mountTasks(container) {
     render();
 
     try {
-      await Promise.all([loadTasks(), loadProjects()]);
+      await Promise.all([loadTasks(), loadProjects(), loadCategories()]);
       if (!active || token !== loadToken) {
         return;
       }

@@ -77,7 +77,7 @@
 ## 7. Módulo Configuración
 
 - **RF23:** Elegir tema (oscuro/claro) – por defecto oscuro.
-  - **Criterio:** El cambio se aplica de inmediato. El tema oscuro usa la paleta oficial de `docs/04-DESIGN-SYSTEM.md`. La paleta del tema claro todavía no está definida y requiere aprobación antes de implementarse.
+  - **Criterio:** El cambio se aplica de inmediato. El tema oscuro usa la paleta oficial de `docs/04-DESIGN-SYSTEM.md`. El tema claro usa la paleta complementaria documentada en `docs/DESIGN-SYSTEM.md`.
 - **RF24:** Exportar base de datos a archivo JSON (copia de seguridad).
   - **Criterio:** Archivo descargado contiene todas las entidades (tareas, proyectos, notas, eventos, categorías globales, settings).
 - **RF25:** Importar base de datos desde JSON (restaurar copia).

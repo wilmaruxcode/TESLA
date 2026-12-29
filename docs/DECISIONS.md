@@ -22,7 +22,7 @@
 - **Independencia de categorías:** La categoría de una tarea y la de su proyecto son independientes. Una tarea puede tener una categoría distinta a la de su proyecto. Las tareas no heredan la categoría del proyecto. Cambiar la categoría de un proyecto no modifica las categorías de sus tareas. Cambiar la categoría de una tarea no modifica la categoría del proyecto.
 - **Eliminación de categorías:** Al eliminar una categoría en uso se pide confirmación y se informa cuántas tareas y proyectos están asociados. Tras confirmar, todos los elementos afectados se desvinculan con `categoryId = null`. Las tareas y los proyectos se conservan íntegramente. No se elimina información histórica ni otros datos relacionados.
 - **Formato de fecha y hora:** Interfaz en `DD/MM/YYYY` y reloj de 24 h. Almacenamiento en ISO.
-- **Tema claro:** Habrá interruptor oscuro/claro en Configuración. El tema por defecto es oscuro. La paleta clara todavía no está definida.
+- **Tema claro:** Habrá interruptor oscuro/claro en Configuración. El tema por defecto es oscuro. El rediseño de diciembre de 2026 definió la paleta clara complementaria en `docs/DESIGN-SYSTEM.md`.
 - **Notas:** En el cierre multi-hito (dic 2026) se amplió el modelo con `projectId` y `taskId` opcionales y mutuamente excluyentes, validados al guardar. Eliminar proyecto o tarea no borra la nota; referencias inválidas se ignoran al mostrar.
 - **Cumplimiento:** Responsive, desde 320px, con navegación por teclado.
 
@@ -116,7 +116,7 @@ Estado: implementada. **Hito 4 cerrado el 27/12/2026** tras verificación y publ
 
 ## Decisiones pendientes (a confirmar con el usuario)
 
-- **Paleta del tema claro:** El interruptor está confirmado, pero no hay hex oficiales para fondos, texto, bordes y estados en modo claro. No se deben inventar esos valores al implementar Configuración.
+- **Paleta del tema claro:** Resuelta en el rediseño UI/UX de diciembre de 2026. Ver `docs/DESIGN-SYSTEM.md`.
 - **Borde de controles con contraste 3:1:** `#41474D` sirve como separador decorativo, pero no alcanza 3:1 frente a `#15191D` (1.88:1), `#20262C` (1.62:1) ni `#30363C` (1.30:1). Hasta aprobar un token nuevo, los controles se identifican por etiqueta, texto, icono y foco `#38BDF8`. Falta decidir si se añade un borde más claro fuera de la paleta actual.
 - **Internationalización:** Por ahora solo español. ¿Se requiere otro idioma más adelante?
 - **Plan de pruebas:** El plan aspira a cubrir funciones críticas y menciona >80% como ideal. Falta confirmar si ese porcentaje es obligatorio.

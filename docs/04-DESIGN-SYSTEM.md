@@ -479,7 +479,19 @@ No añadir glow, neón ni sombras de color alrededor de estos estados.
 
 ## 10. Tema claro
 
-El tema por defecto es oscuro. El interruptor de tema claro en Configuración está confirmado como alcance, pero la paleta clara no forma parte de esta actualización. No se inventan hex claros en este documento. Hasta que esa paleta se apruebe, la implementación visual se limita al tema oscuro aquí definido.
+El tema por defecto es oscuro. El rediseño de diciembre de 2026 autorizó una paleta clara complementaria. El sistema implementado vive en `docs/DESIGN-SYSTEM.md` y `src/styles/tokens.css`.
+
+| Rol | Color |
+| --- | --- |
+| Fondo | `#EEF1F3` |
+| Superficie | `#FFFFFF` |
+| Superficie elevada | `#F6F8F9` |
+| Borde | `#C5CCD3` |
+| Texto principal | `#15191D` |
+| Texto secundario | `#3F4A54` |
+| Foco y enlaces | `#0369A1` |
+
+El azul de marca `#38BDF8` se conserva en botones primarios con texto `#15191D`. Sobre blanco, foco y enlaces usan `#0369A1` para cumplir contraste AA.
 
 ## 11. Interacciones
 

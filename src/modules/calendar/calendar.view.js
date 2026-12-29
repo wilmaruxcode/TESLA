@@ -178,9 +178,9 @@ export function renderCalendarView({
       ${loading ? '<p class="calendar-status" role="status">Cargando calendario…</p>' : ""}
 
       <motion-toolbar class="calendar-toolbar">
-        <button type="button" class="btn btn-secondary" data-action="prev-period" aria-label="Periodo anterior">‹</button>
+        <button type="button" class="btn btn-secondary" data-action="prev-period" aria-label="Periodo anterior"><i data-lucide="chevron-left"></i></button>
         <button type="button" class="btn btn-secondary" data-action="today">${escapeHtml(period)}</button>
-        <button type="button" class="btn btn-secondary" data-action="next-period" aria-label="Periodo siguiente">›</button>
+        <button type="button" class="btn btn-secondary" data-action="next-period" aria-label="Periodo siguiente"><i data-lucide="chevron-right"></i></button>
         <button type="button" class="btn btn-primary" data-action="go-today">Hoy</button>
         <label class="calendar-filter">
           <span>Proyecto</span>

@@ -91,7 +91,7 @@ export function prepareProjectModel(draftValue, { id, createdAt } = {}) {
     name: draftValue.name,
     description: draftValue.description,
     color: draftValue.color,
-    categoryId: null,
+    categoryId: draftValue.categoryId ?? null,
     createdAt: createdAt ?? new Date().toISOString(),
   };
 }

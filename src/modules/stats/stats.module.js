@@ -12,16 +12,24 @@ import { renderStatsView } from "./stats.view.js";
 
 Chart.register(...registerables);
 
-const CHART_COLORS = {
-  pending: "#a5adb5",
-  in_progress: "#69a9d9",
-  completed: "#69c18d",
-  overdue: "#e16d68",
-  low: "#69a9d9",
-  normal: "#38bdf8",
-  high: "#facc15",
-  accent: "#38bdf8",
-};
+function chartTheme() {
+  const light = document.documentElement.dataset.theme === "light";
+  return {
+    pending: light ? "#5c6770" : "#a5adb5",
+    in_progress: "#69a9d9",
+    completed: light ? "#2f8a58" : "#69c18d",
+    overdue: light ? "#c2413c" : "#e16d68",
+    low: "#69a9d9",
+    normal: light ? "#0369a1" : "#38bdf8",
+    high: light ? "#a16207" : "#facc15",
+    accent: light ? "#0369a1" : "#38bdf8",
+    legend: light ? "#15191d" : "#f2f4f5",
+    tick: light ? "#3f4a54" : "#a5adb5",
+    grid: light ? "#c5ccd3" : "#41474d",
+    fill: light ? "rgba(3, 105, 161, 0.16)" : "rgba(56, 189, 248, 0.2)",
+    fillSuccess: light ? "rgba(47, 138, 88, 0.16)" : "rgba(105, 193, 141, 0.2)",
+  };
+}
 
 export function mountStats(container) {
   const view = document.createElement("div");
@@ -64,6 +72,7 @@ export function mountStats(container) {
     const projects = listProjects();
     const progressRows = projectProgressRows(projects, tasksByProject()).filter((row) => row.taskCount > 0);
     const activity = activityByDay(listTasks(), ui.period === "all" ? 14 : Number(ui.period));
+    const colors = chartTheme();
 
     const statusCanvas = view.querySelector("#chart-status");
     if (statusCanvas) {
@@ -76,15 +85,15 @@ export function mountStats(container) {
               {
                 data: [summary.pending, summary.in_progress, summary.completed, summary.overdue],
                 backgroundColor: [
-                  CHART_COLORS.pending,
-                  CHART_COLORS.in_progress,
-                  CHART_COLORS.completed,
-                  CHART_COLORS.overdue,
+                  colors.pending,
+                  colors.in_progress,
+                  colors.completed,
+                  colors.overdue,
                 ],
               },
             ],
           },
-          options: { plugins: { legend: { labels: { color: "#f2f4f5" } } } },
+          options: { plugins: { legend: { labels: { color: colors.legend } } } },
         }),
       );
     }
@@ -100,15 +109,15 @@ export function mountStats(container) {
               {
                 label: "Tareas",
                 data: [summary.low, summary.normal, summary.high],
-                backgroundColor: [CHART_COLORS.low, CHART_COLORS.normal, CHART_COLORS.high],
+                backgroundColor: [colors.low, colors.normal, colors.high],
               },
             ],
           },
           options: {
             plugins: { legend: { display: false } },
             scales: {
-              x: { ticks: { color: "#a5adb5" } },
-              y: { ticks: { color: "#a5adb5" }, beginAtZero: true },
+              x: { ticks: { color: colors.tick }, grid: { color: colors.grid } },
+              y: { ticks: { color: colors.tick }, grid: { color: colors.grid }, beginAtZero: true },
             },
           },
         }),
@@ -126,24 +135,24 @@ export function mountStats(container) {
               {
                 label: "Creadas",
                 data: activity.map((row) => row.created),
-                borderColor: CHART_COLORS.accent,
-                backgroundColor: "rgba(56, 189, 248, 0.2)",
+                borderColor: colors.accent,
+                backgroundColor: colors.fill,
                 tension: 0.25,
               },
               {
                 label: "Completadas",
                 data: activity.map((row) => row.completed),
-                borderColor: CHART_COLORS.completed,
-                backgroundColor: "rgba(105, 193, 141, 0.2)",
+                borderColor: colors.completed,
+                backgroundColor: colors.fillSuccess,
                 tension: 0.25,
               },
             ],
           },
           options: {
-            plugins: { legend: { labels: { color: "#f2f4f5" } } },
+            plugins: { legend: { labels: { color: colors.legend } } },
             scales: {
-              x: { ticks: { color: "#a5adb5" } },
-              y: { ticks: { color: "#a5adb5" }, beginAtZero: true },
+              x: { ticks: { color: colors.tick }, grid: { color: colors.grid } },
+              y: { ticks: { color: colors.tick }, grid: { color: colors.grid }, beginAtZero: true },
             },
           },
         }),
@@ -161,7 +170,7 @@ export function mountStats(container) {
               {
                 label: "Progreso %",
                 data: progressRows.map((row) => row.percent ?? 0),
-                backgroundColor: CHART_COLORS.accent,
+                backgroundColor: colors.accent,
               },
             ],
           },
@@ -169,8 +178,8 @@ export function mountStats(container) {
             indexAxis: "y",
             plugins: { legend: { display: false } },
             scales: {
-              x: { max: 100, ticks: { color: "#a5adb5" } },
-              y: { ticks: { color: "#a5adb5" } },
+              x: { max: 100, ticks: { color: colors.tick }, grid: { color: colors.grid } },
+              y: { ticks: { color: colors.tick }, grid: { color: colors.grid } },
             },
           },
         }),

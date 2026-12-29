@@ -2,6 +2,7 @@ import { refreshTasksAndProjects } from "../../core/coherence.js";
 import { renderShellIcons } from "../../components/icons.js";
 import { setTaskProjectId } from "../../db/task.repository.js";
 import { listTasks, loadTasks } from "../tasks/task.store.js";
+import { listCategories, loadCategories } from "../settings/category.store.js";
 import { todayIso } from "../tasks/task.logic.js";
 import {
   emptyProjectDraft,
@@ -142,6 +143,7 @@ export function mountProjects(container) {
       associateCandidates,
       projectsById: projectsById(),
       reassignModal,
+      categories: listCategories(),
     });
 
     renderShellIcons(view);
@@ -163,7 +165,7 @@ export function mountProjects(container) {
     render();
 
     try {
-      await Promise.all([loadProjects(), loadTasks()]);
+      await Promise.all([loadProjects(), loadTasks(), loadCategories()]);
       if (!active || token !== loadToken) {
         return;
       }
@@ -309,6 +311,7 @@ export function mountProjects(container) {
         name: project.name,
         description: project.description ?? "",
         color: project.color ?? "",
+        categoryId: project.categoryId ?? "",
       };
       ui.formError = "";
       render({ focus: "name" });

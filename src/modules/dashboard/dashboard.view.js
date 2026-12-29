@@ -27,8 +27,8 @@ export function renderDashboardView(data) {
     <div class="dashboard">
       <header class="dashboard-hero">
         <div>
-          <h2 class="dashboard-hero__title">Dashboard</h2>
-          <p class="dashboard-hero__subtitle">Resumen visual del trabajo y del avance general.</p>
+          <h2 class="dashboard-hero__title">Resumen</h2>
+          <p class="dashboard-hero__subtitle">Métricas de demostración del trabajo y del avance general.</p>
         </div>
         ${
           isDemo

@@ -64,7 +64,7 @@ function renderForm(draft, { editing, error, projects, categories = [] }) {
     <section class="task-panel" aria-labelledby="task-form-title">
       <h2 id="task-form-title">${editing ? "Editar tarea" : "Nueva tarea"}</h2>
       <form class="task-form" id="task-form" novalidate>
-        <div class="field">
+        <div class="field field--wide">
           <label for="${titleId}">Título</label>
           <input id="${titleId}" name="title" type="text" required value="${escapeHtml(draft.title)}"${invalid}${describedBy} />
           ${
@@ -187,7 +187,20 @@ function projectLabel(task, projectById) {
   return project.name;
 }
 
-function renderTaskCard(task, today, projectById) {
+function categoryLabel(task, categoryById) {
+  if (!task.categoryId) {
+    return "Sin categoría";
+  }
+
+  const category = categoryById.get(task.categoryId);
+  if (!category) {
+    return "Categoría no disponible";
+  }
+
+  return category.name;
+}
+
+function renderTaskCard(task, today, projectById, categoryById) {
   const visibleStatus = displayStatus(task, today);
   const due = formatDisplayDate(task.dueDate);
   const description = task.description
@@ -204,7 +217,7 @@ function renderTaskCard(task, today, projectById) {
           <li><span class="badge badge--${escapeHtml(visibleStatus)}">${escapeHtml(statusLabel(visibleStatus))}</span></li>
           <li>${due ? `Vence ${escapeHtml(due)}` : "Sin fecha"}</li>
           <li>${escapeHtml(projectLabel(task, projectById))}</li>
-          <li>Sin categoría</li>
+          <li>${escapeHtml(categoryLabel(task, categoryById))}</li>
         </ul>
       </div>
       <div class="task-card__actions">
@@ -227,7 +240,7 @@ function renderTaskCard(task, today, projectById) {
   `;
 }
 
-function renderSections(tasks, today, projectById) {
+function renderSections(tasks, today, projectById, categoryById) {
   return SECTIONS.map((section) => {
     const items = tasks
       .filter((task) => displayStatus(task, today) === section.id)
@@ -241,7 +254,7 @@ function renderSections(tasks, today, projectById) {
       <section class="task-section" aria-labelledby="section-${section.id}">
         <h3 id="section-${section.id}">${section.title}</h3>
         <div class="task-list">
-          ${items.map((task) => renderTaskCard(task, today, projectById)).join("")}
+          ${items.map((task) => renderTaskCard(task, today, projectById, categoryById)).join("")}
         </div>
       </section>
     `;
@@ -303,6 +316,7 @@ export function renderTasksView({
   projectFilterNotice = "",
 }) {
   const projectById = new Map(projects.map((project) => [project.id, project]));
+  const categoryById = new Map(categories.map((category) => [category.id, category]));
   const visible = filterTasks(tasks, filters, today).sort(compareTasks);
   let listContent = "";
 
@@ -313,7 +327,7 @@ export function renderTasksView({
   } else if (visible.length === 0) {
     listContent = '<p class="empty-state">Ninguna tarea coincide con los filtros.</p>';
   } else {
-    listContent = renderSections(visible, today, projectById);
+    listContent = renderSections(visible, today, projectById, categoryById);
   }
 
   const filterNotice = projectFilterNotice

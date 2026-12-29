@@ -65,7 +65,25 @@ function renderColorPicker(selected) {
   `;
 }
 
-function renderProjectForm({ draft, editing, error, formId = "project-form" }) {
+function categoryLabel(project, categories) {
+  if (!project.categoryId) {
+    return "Sin categoría";
+  }
+
+  const category = categories.find((item) => item.id === project.categoryId);
+  return category?.name ?? "Categoría no disponible";
+}
+
+function renderCategoryOptions(categories, selectedId) {
+  return categories
+    .map((category) => {
+      const selected = category.id === selectedId ? " selected" : "";
+      return `<option value="${escapeHtml(category.id)}"${selected}>${escapeHtml(category.name)}</option>`;
+    })
+    .join("");
+}
+
+function renderProjectForm({ draft, editing, error, formId = "project-form", categories = [] }) {
   const nameId = "project-name";
   const errorId = "project-name-error";
   const describedBy = error ? ` aria-describedby="${errorId}"` : "";
@@ -88,6 +106,13 @@ function renderProjectForm({ draft, editing, error, formId = "project-form" }) {
           <label for="project-description">Descripción</label>
           <textarea id="project-description" name="description" rows="3">${escapeHtml(draft.description)}</textarea>
         </div>
+        <div class="field">
+          <label for="project-category">Categoría</label>
+          <select id="project-category" name="categoryId">
+            <option value=""${!draft.categoryId ? " selected" : ""}>Sin categoría</option>
+            ${renderCategoryOptions(categories, draft.categoryId)}
+          </select>
+        </div>
         ${renderColorPicker(draft.color ?? "")}
         <div class="project-form__actions">
           <button class="btn btn-primary" type="submit">${editing ? "Guardar cambios" : "Crear proyecto"}</button>
@@ -98,7 +123,7 @@ function renderProjectForm({ draft, editing, error, formId = "project-form" }) {
   `;
 }
 
-function renderProjectRow(project, stats) {
+function renderProjectRow(project, stats, categories) {
   const progress = computeProgress(stats.tasks);
   const description = project.description
     ? `<p class="project-row__description">${escapeHtml(project.description)}</p>`
@@ -110,6 +135,7 @@ function renderProjectRow(project, stats) {
         <div class="project-row__main">
           <h3 class="project-row__title">${colorDot(project)}<span>${escapeHtml(project.name)}</span></h3>
           ${description}
+          <p class="project-row__description">${escapeHtml(categoryLabel(project, categories))}</p>
         </div>
         <ul class="project-row__meta">
           <li>${stats.tasks.length} tarea${stats.tasks.length === 1 ? "" : "s"}</li>
@@ -135,7 +161,7 @@ function renderLinkedTask(task, today) {
   `;
 }
 
-function renderDetail(project, tasks, today) {
+function renderDetail(project, tasks, today, categories) {
   const summary = summarizeProjectTasks(tasks, today);
   const progress = computeProgress(tasks);
 
@@ -149,6 +175,7 @@ function renderDetail(project, tasks, today) {
         <div class="project-detail__heading">
           <h2 id="project-detail-title">${colorDot(project)}<span>${escapeHtml(project.name)}</span></h2>
           ${project.description ? `<p class="project-detail__description">${escapeHtml(project.description)}</p>` : ""}
+          <p class="project-detail__description">${escapeHtml(categoryLabel(project, categories))}</p>
         </div>
         <div class="project-detail__actions">
           <button class="btn btn-secondary" type="button" data-action="edit-project" data-id="${escapeHtml(project.id)}">Editar</button>
@@ -281,10 +308,16 @@ export function renderProjectsView({
   associateCandidates,
   projectsById,
   reassignModal,
+  categories = [],
 }) {
   const listPanel =
     mode === "form"
-      ? renderProjectForm({ draft, editing: Boolean(draft.editingId), error: formError })
+      ? renderProjectForm({
+          draft,
+          editing: Boolean(draft.editingId),
+          error: formError,
+          categories,
+        })
       : `
         <section class="projects-list-panel" aria-labelledby="projects-list-title">
           <ul class="projects-list">
@@ -292,9 +325,13 @@ export function renderProjectsView({
               projects.length
                 ? projects
                     .map((project) =>
-                      renderProjectRow(project, {
-                        tasks: tasksByProjectId.get(project.id) ?? [],
-                      }),
+                      renderProjectRow(
+                        project,
+                        {
+                          tasks: tasksByProjectId.get(project.id) ?? [],
+                        },
+                        categories,
+                      ),
                     )
                     .join("")
                 : '<li><p class="empty-state">Aún no hay proyectos. Crea el primero.</p></li>'
@@ -305,7 +342,7 @@ export function renderProjectsView({
 
   const detailPanel =
     selectedProject && mode === "detail"
-      ? renderDetail(selectedProject, selectedTasks, today)
+      ? renderDetail(selectedProject, selectedTasks, today, categories)
       : "";
 
   const associatePanel =

@@ -64,7 +64,9 @@ export async function updateProject(id, value) {
     ...value,
     id: current.id,
     createdAt: current.createdAt,
-    categoryId: value.categoryId ?? current.categoryId ?? null,
+    categoryId: Object.hasOwn(value, "categoryId")
+      ? value.categoryId || null
+      : (current.categoryId ?? null),
   });
 
   if (!stored) {

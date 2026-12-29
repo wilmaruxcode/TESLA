@@ -2,7 +2,9 @@ import { getPreferences, savePreferences } from "../db/settings.repository.js";
 import { applyLocale, getLocale } from "./i18n.js";
 
 export function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+  const next = theme === "light" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  document.documentElement.style.colorScheme = next;
 }
 
 export async function bootstrapPreferences() {

@@ -3,6 +3,8 @@
   --color-primary: #38bdf8;
   --color-primary-hover: #0ea5e9;
   --color-secondary: #facc15;
+  --color-accent: var(--color-primary);
+  --color-focus: #38bdf8;
   --color-on-primary: #15191d;
   --color-on-secondary: #15191d;
 
@@ -11,6 +13,7 @@
   --color-surface: #20262c;
   --color-surface-elevated: #30363c;
   --color-border: #41474d;
+  --color-overlay: rgb(21 25 29 / 72%);
 
   /* Texto */
   --color-text-primary: #f2f4f5;
@@ -25,6 +28,12 @@
   /* Tipografía */
   --font-primary: "Inter", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-metric: 22px;
 
   /* Espaciado */
   --space-1: 4px;
@@ -43,10 +52,11 @@
   --transition-normal: 220ms ease;
 
   /* Estructura */
-  --sidebar-width: 240px;
-  --header-height: 72px;
-  --content-max-width: 1200px;
-  --icon-nav-size: 20px;
+  --sidebar-width: 232px;
+  --header-height: 56px;
+  --content-max-width: 1180px;
+  --control-height: 36px;
+  --icon-nav-size: 18px;
   --icon-control-size: 16px;
   --icon-stroke: 1.75px;
 }
@@ -56,8 +66,10 @@
   --color-surface: #ffffff;
   --color-surface-elevated: #f6f8f9;
   --color-border: #c5ccd3;
+  --color-overlay: rgb(21 25 29 / 48%);
   --color-text-primary: #15191d;
-  --color-text-secondary: #4b5560;
+  --color-text-secondary: #3f4a54;
+  --color-focus: #0369a1;
   --color-on-primary: #15191d;
   --color-on-secondary: #15191d;
 }

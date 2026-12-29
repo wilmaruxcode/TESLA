@@ -1,6 +1,8 @@
 import {
   Calendar,
   ChartColumn,
+  ChevronLeft,
+  ChevronRight,
   CircleAlert,
   CircleCheck,
   Clock,
@@ -9,6 +11,7 @@ import {
   ListTodo,
   Menu,
   Pencil,
+  Search,
   Settings,
   StickyNote,
   Trash2,
@@ -18,6 +21,8 @@ import {
 const shellIcons = {
   Calendar,
   ChartColumn,
+  ChevronLeft,
+  ChevronRight,
   CircleAlert,
   CircleCheck,
   Clock,
@@ -26,6 +31,7 @@ const shellIcons = {
   ListTodo,
   Menu,
   Pencil,
+  Search,
   Settings,
   StickyNote,
   Trash2,

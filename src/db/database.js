@@ -1,7 +1,12 @@
 export const DB_NAME = "tesla";
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 export const TASK_STORE = "tasks";
 export const PROJECT_STORE = "projects";
+export const EVENT_STORE = "events";
+export const NOTE_STORE = "notes";
+export const CATEGORY_STORE = "categories";
+export const SETTINGS_STORE = "settings";
+export const SETTINGS_KEY = "preferences";
 
 export const TASK_INDEXES = [
   { name: "projectId", keyPath: "projectId" },
@@ -13,6 +18,25 @@ export const TASK_INDEXES = [
 export const PROJECT_INDEXES = [
   { name: "categoryId", keyPath: "categoryId", unique: false },
   { name: "name", keyPath: "name", unique: true },
+];
+
+export const EVENT_INDEXES = [{ name: "date", keyPath: "date", unique: false }];
+
+export const NOTE_INDEXES = [
+  { name: "projectId", keyPath: "projectId", unique: false },
+  { name: "taskId", keyPath: "taskId", unique: false },
+  { name: "updatedAt", keyPath: "updatedAt", unique: false },
+];
+
+export const CATEGORY_INDEXES = [{ name: "name", keyPath: "name", unique: true }];
+
+export const ALL_STORE_NAMES = [
+  TASK_STORE,
+  PROJECT_STORE,
+  EVENT_STORE,
+  NOTE_STORE,
+  CATEGORY_STORE,
+  SETTINGS_STORE,
 ];
 
 let idbFactory = globalThis.indexedDB ?? null;
@@ -68,6 +92,25 @@ function upgradeDatabase(db, _oldVersion, transaction) {
     ? transaction.objectStore(PROJECT_STORE)
     : db.createObjectStore(PROJECT_STORE, { keyPath: "id" });
   ensureIndexes(projectStore, PROJECT_INDEXES);
+
+  const eventStore = db.objectStoreNames.contains(EVENT_STORE)
+    ? transaction.objectStore(EVENT_STORE)
+    : db.createObjectStore(EVENT_STORE, { keyPath: "id" });
+  ensureIndexes(eventStore, EVENT_INDEXES);
+
+  const noteStore = db.objectStoreNames.contains(NOTE_STORE)
+    ? transaction.objectStore(NOTE_STORE)
+    : db.createObjectStore(NOTE_STORE, { keyPath: "id" });
+  ensureIndexes(noteStore, NOTE_INDEXES);
+
+  const categoryStore = db.objectStoreNames.contains(CATEGORY_STORE)
+    ? transaction.objectStore(CATEGORY_STORE)
+    : db.createObjectStore(CATEGORY_STORE, { keyPath: "id" });
+  ensureIndexes(categoryStore, CATEGORY_INDEXES);
+
+  if (!db.objectStoreNames.contains(SETTINGS_STORE)) {
+    db.createObjectStore(SETTINGS_STORE, { keyPath: "id" });
+  }
 }
 
 function attachConnectionHandlers(db) {
@@ -157,6 +200,15 @@ export function openDatabase() {
         return;
       }
 
+      for (const storeName of [EVENT_STORE, NOTE_STORE, CATEGORY_STORE, SETTINGS_STORE]) {
+        if (!db.objectStoreNames.contains(storeName)) {
+          opening = null;
+          db.close();
+          reject(new DatabaseError(`La base de datos de TESLA no contiene el almacén ${storeName}.`));
+          return;
+        }
+      }
+
       attachConnectionHandlers(db);
       connection = db;
       opening = null;
@@ -223,6 +275,22 @@ export async function runTaskTransaction(mode, executor) {
 
 export async function runProjectTransaction(mode, executor) {
   return runStoreTransaction(PROJECT_STORE, mode, "proyectos", executor);
+}
+
+export async function runEventTransaction(mode, executor) {
+  return runStoreTransaction(EVENT_STORE, mode, "eventos", executor);
+}
+
+export async function runNoteTransaction(mode, executor) {
+  return runStoreTransaction(NOTE_STORE, mode, "notas", executor);
+}
+
+export async function runCategoryTransaction(mode, executor) {
+  return runStoreTransaction(CATEGORY_STORE, mode, "categorías", executor);
+}
+
+export async function runSettingsTransaction(mode, executor) {
+  return runStoreTransaction(SETTINGS_STORE, mode, "preferencias", executor);
 }
 
 export async function runStoresTransaction(storeNames, mode, executor) {

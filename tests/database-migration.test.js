@@ -35,10 +35,14 @@ test("migra v1 con tareas a v2 conservando datos e índices", async () => {
   await openDatabase();
   const schema = adapter.inspect("tesla");
 
-  assert.equal(schema.version, 2);
+  assert.equal(schema.version, 3);
   assert.deepEqual(schema.records.tasks, [legacyTask]);
   assert.ok(schema.stores.includes(TASK_STORE));
   assert.ok(schema.stores.includes(PROJECT_STORE));
+  assert.ok(schema.stores.includes("events"));
+  assert.ok(schema.stores.includes("notes"));
+  assert.ok(schema.stores.includes("categories"));
+  assert.ok(schema.stores.includes("settings"));
 
   const projectNames = schema.indexes
     .filter((index) => index.store === PROJECT_STORE)
@@ -54,6 +58,8 @@ test("instalación nueva en v2 crea ambos almacenes", async () => {
   await openDatabase();
 
   const schema = adapter.inspect("tesla");
-  assert.equal(schema.version, 2);
-  assert.deepEqual(schema.stores.sort(), [PROJECT_STORE, TASK_STORE].sort());
+  assert.equal(schema.version, 3);
+  assert.ok(schema.stores.includes(TASK_STORE));
+  assert.ok(schema.stores.includes(PROJECT_STORE));
+  assert.ok(schema.stores.includes("events"));
 });

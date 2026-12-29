@@ -26,23 +26,11 @@ export function emptyTaskDraft() {
     status: "pending",
     dueDate: "",
     projectId: "",
+    categoryId: "",
   };
 }
 
-export function todayIso(now = new Date()) {
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-}
-
-export function formatDisplayDate(isoDate) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate ?? "");
-  if (!match) {
-    return "";
-  }
-
-  return `${match[3]}/${match[2]}/${match[1]}`;
-}
+export { formatDisplayDate, todayIso } from "../../core/dates.js";
 
 export function statusLabel(statusId) {
   return DISPLAY_STATUSES.find((status) => status.id === statusId)?.label ?? "Pendiente";
@@ -70,6 +58,8 @@ export function validateTaskDraft(draft) {
   const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(draft.dueDate ?? "") ? draft.dueDate : null;
   const rawProjectId = String(draft.projectId ?? "").trim();
   const projectId = rawProjectId === "" ? null : rawProjectId;
+  const rawCategoryId = String(draft.categoryId ?? "").trim();
+  const categoryId = rawCategoryId === "" ? null : rawCategoryId;
 
   return {
     ok: true,
@@ -80,7 +70,7 @@ export function validateTaskDraft(draft) {
       status: STATUS_IDS.has(draft.status) ? draft.status : "pending",
       dueDate,
       projectId,
-      categoryId: null,
+      categoryId,
     },
   };
 }
@@ -96,7 +86,10 @@ export function filterTasks(tasks, filters, today = todayIso()) {
       (filters.project !== "all" &&
         filters.project !== "none" &&
         task.projectId === filters.project);
-    const categoryOk = filters.category === "all" || (filters.category === "none" && !task.categoryId);
+    const categoryOk =
+      filters.category === "all" ||
+      (filters.category === "none" && !task.categoryId) ||
+      task.categoryId === filters.category;
     return statusOk && priorityOk && projectOk && categoryOk;
   });
 }

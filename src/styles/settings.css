@@ -1,28 +1,52 @@
 .settings {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--section-gap);
 }
 
 .settings-grid {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 @media (min-width: 1024px) {
   .settings-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-areas:
+      "prefs categories"
+      "backup db";
+  }
+
+  .settings-panel:nth-child(1) {
+    grid-area: prefs;
+  }
+
+  .settings-panel:nth-child(2) {
+    grid-area: categories;
+  }
+
+  .settings-panel:nth-child(3) {
+    grid-area: backup;
+  }
+
+  .settings-panel:nth-child(4) {
+    grid-area: db;
+    background:
+      linear-gradient(180deg, rgb(217 185 110 / 8%), transparent 42%),
+      var(--color-plate);
   }
 }
 
 .settings-panel h3 {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-panel);
 }
 
 .settings-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  max-width: 420px;
 }
 
 .settings-list {
@@ -36,6 +60,7 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--space-3);
+  min-height: 56px;
   padding: var(--space-2) 0;
   border-top: 1px solid var(--color-border);
 }
@@ -48,7 +73,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-2) 0;
+  padding: 12px 0;
   border-top: 1px solid var(--color-border);
 }
 
@@ -59,6 +84,7 @@
 .settings-db dd {
   margin: 0;
   font-family: var(--font-mono);
+  font-size: var(--text-panel);
 }
 
 .settings-status {

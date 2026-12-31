@@ -27,6 +27,7 @@ test("normaliza unicidad ignorando mayúsculas tras recortar", () => {
 test("solo permite colores aprobados o vacío", () => {
   assert.equal(validateProjectColor("").ok, true);
   assert.equal(validateProjectColor("#38BDF8").ok, true);
+  assert.equal(validateProjectColor("#237FC1").ok, true);
   assert.equal(validateProjectColor("#000000").ok, false);
 });
 

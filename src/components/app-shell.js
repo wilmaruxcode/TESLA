@@ -1,3 +1,4 @@
+import { pixelGlyph, pixelTrace } from "./pixel-graphics.js";
 import { focusMainContent, startRouter } from "../core/router.js";
 import { mountDashboard } from "../modules/dashboard/dashboard.module.js";
 import { mountTasks } from "../modules/tasks/tasks.module.js";
@@ -21,12 +22,14 @@ const PRIMARY_NAV = [
 
 const SETTINGS_NAV = [{ id: "settings", labelKey: "nav.settings", icon: "settings" }];
 
-function renderNavItems(items) {
+function renderNavItems(items, startIndex = 1) {
   return items
-    .map((item) => {
+    .map((item, index) => {
+      const order = String(startIndex + index).padStart(2, "0");
       return `
       <li>
-        <a class="nav-item" href="#/${item.id}" title="${t(item.labelKey)}">
+        <a class="nav-item" href="#/${item.id}">
+          <span class="nav-item__index" aria-hidden="true">${order}</span>
           <i data-lucide="${item.icon}"></i>
           <span data-i18n="${item.labelKey}">${t(item.labelKey)}</span>
         </a>
@@ -80,7 +83,7 @@ export function mountAppShell(root) {
             <span>Buscar</span>
             <span class="kbd">Ctrl K</span>
           </button>
-          <a class="header-settings" href="#/settings" aria-label="Configuración" title="Configuración">
+          <a class="header-settings" href="#/settings" aria-label="Configuración" data-tooltip="Configuración">
             <i data-lucide="settings"></i>
           </a>
         </div>
@@ -89,7 +92,9 @@ export function mountAppShell(root) {
       <aside class="sidebar" id="sidebar">
         <div class="sidebar__brand">
           <p class="sidebar__name">TESLA</p>
-          <p class="sidebar__caption">Centro de control</p>
+          <p class="sidebar__caption">Pixel Automaton</p>
+          ${pixelGlyph("core", "sidebar__emblem")}
+          ${pixelTrace()}
         </div>
         <nav class="sidebar__group" aria-label="Módulos">
           <ul class="sidebar__nav">
@@ -100,7 +105,7 @@ export function mountAppShell(root) {
           <nav class="sidebar__group" aria-label="Sistema">
             <p class="sidebar__group-label">Sistema</p>
             <ul class="sidebar__nav">
-              ${renderNavItems(SETTINGS_NAV)}
+              ${renderNavItems(SETTINGS_NAV, 7)}
             </ul>
           </nav>
         </div>
@@ -150,7 +155,16 @@ export function mountAppShell(root) {
     palette.open(searchTrigger);
   });
 
+  const tooltipHost = root.querySelector("[data-tooltip]");
+  ["mouseleave", "blur"].forEach((type) =>
+    tooltipHost?.addEventListener(type, () => tooltipHost.classList.remove("is-tooltip-hidden")),
+  );
+
   document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      tooltipHost?.classList.add("is-tooltip-hidden");
+    }
+
     const meta = event.ctrlKey || event.metaKey;
     if (meta && event.key.toLowerCase() === "k") {
       event.preventDefault();
@@ -210,7 +224,7 @@ export function mountAppShell(root) {
     });
 
     if (route.id === "dashboard") {
-      mountDashboard(outlet);
+      disposeModule = mountDashboard(outlet);
     } else if (route.id === "tasks") {
       disposeModule = mountTasks(outlet);
     } else if (route.id === "projects") {

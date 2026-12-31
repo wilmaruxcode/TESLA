@@ -1,0 +1,202 @@
+.tesla-quote {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--color-text-primary);
+}
+
+.tesla-quote__kicker {
+  margin: 0 0 var(--space-3);
+  color: var(--px-gold-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tesla-quote__body {
+  position: relative;
+  margin: 0;
+}
+
+.tesla-quote__mark {
+  display: block;
+  margin-bottom: var(--space-2);
+}
+
+.tesla-quote__text {
+  margin: 0;
+  color: var(--color-metal);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+}
+
+.tesla-quote__author {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.tesla-quote__original,
+.tesla-quote__translation,
+.tesla-quote__source {
+  margin: var(--space-2) 0 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.tesla-quote__lang,
+.tesla-quote__source span {
+  color: var(--color-steel);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.tesla-quote--thought {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 24px;
+  background:
+    linear-gradient(90deg, var(--color-energy) 0 3px, transparent 3px),
+    radial-gradient(circle at 92% 18%, var(--color-electric-soft), transparent 36%),
+    var(--color-plate);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.tesla-quote--welcome {
+  padding: 20px 24px;
+  background:
+    linear-gradient(180deg, var(--color-secondary-soft), transparent 58%),
+    var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.tesla-quote--welcome .tesla-quote__text {
+  font-size: var(--text-lg);
+}
+
+.tesla-quote--editorial {
+  margin: 0 0 var(--space-2);
+  padding: 0 0 var(--space-4);
+  border-bottom: 1px solid var(--color-rail);
+}
+
+.tesla-quote--editorial .tesla-quote__mark {
+  margin-bottom: var(--space-2);
+}
+
+.tesla-quote--editorial .tesla-quote__text {
+  font-size: var(--text-md);
+  font-weight: 400;
+}
+
+.tesla-quote--analysis {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+  align-items: start;
+  padding: 18px 20px;
+  background: var(--color-surface);
+  border-left: 3px solid var(--color-electric);
+}
+
+.tesla-quote--analysis .tesla-quote__body {
+  display: contents;
+}
+
+.tesla-quote--analysis .tesla-quote__mark {
+  grid-column: 1;
+  grid-row: 1 / -1;
+}
+
+.tesla-quote--analysis .tesla-quote__kicker,
+.tesla-quote--analysis .tesla-quote__text,
+.tesla-quote--analysis .tesla-quote__author,
+.tesla-quote--analysis .tesla-quote__original,
+.tesla-quote--analysis .tesla-quote__translation,
+.tesla-quote--analysis .tesla-quote__source,
+.tesla-quote--analysis .pixel-art--trace {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.tesla-quote--analysis .tesla-quote__text {
+  font-size: var(--text-lg);
+}
+
+.tesla-quote--loading {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-rail);
+}
+
+.tesla-quote--loading .tesla-quote__mark {
+  display: none;
+}
+
+.tesla-quote--loading .tesla-quote__text {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.dashboard-welcome {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.dashboard-welcome__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+[data-theme="light"] .tesla-quote__text,
+[data-theme="light"] .tesla-quote__kicker {
+  color: var(--color-text-primary);
+}
+
+[data-theme="light"] .tesla-quote__mark {
+  color: var(--color-primary);
+}
+
+@media (max-width: 768px) {
+  .tesla-quote--thought {
+    padding: 22px 18px;
+  }
+
+  .tesla-quote__text {
+    font-size: var(--text-lg);
+  }
+
+  .tesla-quote--analysis {
+    grid-template-columns: 1fr;
+  }
+
+  .tesla-quote--analysis .tesla-quote__mark,
+  .tesla-quote--analysis .tesla-quote__kicker,
+  .tesla-quote--analysis .tesla-quote__text,
+  .tesla-quote--analysis .tesla-quote__author,
+  .tesla-quote--analysis .tesla-quote__original,
+  .tesla-quote--analysis .tesla-quote__translation,
+  .tesla-quote--analysis .tesla-quote__source,
+.tesla-quote--analysis .pixel-art--trace {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}

@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../components/confirm-dialog.js";
 import { renderShellIcons } from "../../components/icons.js";
 import { loadProjects, listProjects } from "../projects/project.store.js";
 import { loadTasks, listTasks } from "../tasks/task.store.js";
@@ -133,7 +134,7 @@ export function mountNotes(container) {
       return true;
     }
 
-    return window.confirm("Hay cambios sin guardar. ¿Descartarlos?");
+    return confirmDialog("Hay cambios sin guardar. ¿Descartarlos?", { confirmLabel: "Descartar" });
   };
 
   view.addEventListener("input", (event) => {
@@ -160,7 +161,7 @@ export function mountNotes(container) {
     const action = button.dataset.action;
 
     if (action === "new-note") {
-      if (!confirmDiscard()) {
+      if (!(await confirmDiscard())) {
         return;
       }
 
@@ -169,7 +170,7 @@ export function mountNotes(container) {
     }
 
     if (action === "open-note") {
-      if (!confirmDiscard()) {
+      if (!(await confirmDiscard())) {
         return;
       }
 
@@ -181,7 +182,7 @@ export function mountNotes(container) {
     }
 
     if (action === "cancel-note") {
-      if (!confirmDiscard()) {
+      if (!(await confirmDiscard())) {
         return;
       }
 
@@ -195,7 +196,7 @@ export function mountNotes(container) {
     }
 
     if (action === "delete-note" && ui.selectedId) {
-      if (!window.confirm("¿Eliminar esta nota?")) {
+      if (!(await confirmDialog("¿Eliminar esta nota?", { confirmLabel: "Eliminar" }))) {
         return;
       }
 

@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../components/confirm-dialog.js";
 import { renderShellIcons } from "../../components/icons.js";
 import { exportBackup, importBackupMerge, importBackupReplace } from "../../db/backup.js";
 import { DB_VERSION, openDatabase } from "../../db/database.js";
@@ -159,9 +160,10 @@ export function mountSettings(container) {
       };
 
       if (
-        !window.confirm(
+        !(await confirmDialog(
           `¿Eliminar la categoría? ${linked.tasks} tarea(s) y ${linked.projects} proyecto(s) quedarán sin categoría.`,
-        )
+          { confirmLabel: "Eliminar" },
+        ))
       ) {
         return;
       }
@@ -200,7 +202,7 @@ export function mountSettings(container) {
       const mode = view.querySelector("#import-mode")?.value ?? "merge";
 
       if (mode === "replace") {
-        if (!window.confirm("Esto reemplazará todos los datos actuales. ¿Continuar?")) {
+        if (!(await confirmDialog("Esto reemplazará todos los datos actuales. ¿Continuar?", { confirmLabel: "Reemplazar" }))) {
           return;
         }
 

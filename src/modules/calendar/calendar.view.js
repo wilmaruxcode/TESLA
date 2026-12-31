@@ -1,3 +1,5 @@
+import { pixelGlyph, pixelSegments } from "../../components/pixel-graphics.js";
+import { renderLoadingQuote } from "../../components/tesla-quote.js";
 import { formatDisplayDate, monthLabel } from "../../core/dates.js";
 import { taskChipLabel } from "./calendar.logic.js";
 import { priorityLabel, statusLabel } from "../tasks/task.logic.js";
@@ -32,11 +34,11 @@ function renderMonthGrid({ matrix, dayMap, selectedIso, today }) {
   const weekDays = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
   return `
-    <motion-table class="calendar-grid" role="grid" aria-label="Calendario mensual">
+    <div class="calendar-grid" role="grid" aria-label="Calendario mensual">
       <div class="calendar-grid__head" role="row">
-        ${weekDays.map((day) => `<motion-cell class="calendar-grid__weekday" role="columnheader">${day}</motion-cell>`).join("")}
+        ${weekDays.map((day) => `<div class="calendar-grid__weekday" role="columnheader">${day}</div>`).join("")}
       </div>
-      <motion-body class="calendar-grid__body">
+      <div class="calendar-grid__body">
         ${matrix
           .map((cell) => {
             const bucket = dayMap.get(cell.iso);
@@ -59,10 +61,12 @@ function renderMonthGrid({ matrix, dayMap, selectedIso, today }) {
               .filter(Boolean)
               .join(" ");
 
+            const total = bucket ? bucket.tasks.length + bucket.events.length : 0;
             const aria =
-              cell.iso === today
+              (cell.iso === today
                 ? `Hoy, ${formatDisplayDate(cell.iso)}`
-                : formatDisplayDate(cell.iso);
+                : formatDisplayDate(cell.iso)) +
+              (total ? `, ${total} elemento${total === 1 ? "" : "s"}${summary.markers.hasOverdue ? ", con tareas vencidas" : ""}` : "");
 
             return `
               <button type="button" class="${classes}" role="gridcell" data-action="select-day" data-date="${escapeHtml(cell.iso)}" aria-label="${escapeHtml(aria)}">
@@ -72,9 +76,14 @@ function renderMonthGrid({ matrix, dayMap, selectedIso, today }) {
             `;
           })
           .join("")}
-      </motion-body>
-    </motion-table>
-  `.replaceAll("motion-table", "div").replaceAll("motion-cell", "div").replaceAll("motion-body", "div");
+      </div>
+    </div>
+    <ul class="chart-legend" aria-label="Leyenda del calendario">
+      <li><span class="calendar-marker calendar-marker--task" aria-hidden="true"></span>Tarea</li>
+      <li><span class="calendar-marker calendar-marker--event" aria-hidden="true"></span>Evento</li>
+      <li><span class="calendar-marker calendar-marker--overdue" aria-hidden="true"></span>Tarea vencida</li>
+    </ul>
+  `;
 }
 
 function renderWeekRow(weekDays, dayMap, selectedIso, today) {
@@ -87,7 +96,7 @@ function renderWeekRow(weekDays, dayMap, selectedIso, today) {
           return `
             <button type="button" class="calendar-week__day ${iso === selectedIso ? "calendar-week__day--selected" : ""} ${iso === today ? "calendar-week__day--today" : ""}" data-action="select-day" data-date="${escapeHtml(iso)}" role="listitem">
               <span class="calendar-week__label">${escapeHtml(formatDisplayDate(iso))}</span>
-              <span class="calendar-week__count">${count} elemento${count === 1 ? "" : "s"}</span>
+              <span class="calendar-week__count">${pixelSegments(Math.min(count, 8), 8, "pixel-energy--inline")}${count} elemento${count === 1 ? "" : "s"}</span>
             </button>
           `;
         })
@@ -159,6 +168,7 @@ export function renderCalendarView({
     <div class="calendar">
       <header class="calendar-hero">
         <div>
+          <p class="calendar-hero__kicker">${pixelGlyph("wave")}Planificación científica</p>
           <h2 class="calendar-hero__title">Calendario</h2>
           <p class="calendar-hero__subtitle">Tareas con vencimiento y eventos propios.</p>
         </div>
@@ -175,9 +185,9 @@ export function renderCalendarView({
 
       ${persistError ? `<p class="form-error" role="alert">${escapeHtml(persistError)}</p>` : ""}
       ${error ? `<p class="form-error" role="alert">${escapeHtml(error)}</p>` : ""}
-      ${loading ? '<p class="calendar-status" role="status">Cargando calendario…</p>' : ""}
+      ${loading ? `<div class="calendar-status" role="status">Cargando calendario…${renderLoadingQuote()}</div>` : ""}
 
-      <motion-toolbar class="calendar-toolbar">
+      <div class="calendar-toolbar">
         <button type="button" class="btn btn-secondary" data-action="prev-period" aria-label="Periodo anterior"><i data-lucide="chevron-left"></i></button>
         <button type="button" class="btn btn-secondary" data-action="today">${escapeHtml(period)}</button>
         <button type="button" class="btn btn-secondary" data-action="next-period" aria-label="Periodo siguiente"><i data-lucide="chevron-right"></i></button>
@@ -194,10 +204,10 @@ export function renderCalendarView({
               .join("")}
           </select>
         </label>
-      </motion-toolbar>
+      </div>
 
       <div class="calendar-layout">
-        <motion-main class="calendar-layout__main">
+        <div class="calendar-layout__main">
           ${
             viewMode === "month"
               ? renderMonthGrid({ matrix, dayMap, selectedIso: selectedDay?.iso ?? "", today })
@@ -205,7 +215,7 @@ export function renderCalendarView({
                 ? renderWeekRow(weekDays, dayMap, selectedDay?.iso ?? "", today)
                 : `<div class="calendar-agenda">${renderDayDetail(selectedDay)}</div>`
           }
-        </motion-main>
+        </div>
         <aside class="calendar-layout__side">
           ${viewMode !== "agenda" ? renderDayDetail(selectedDay) : ""}
           <section class="calendar-event-form" aria-labelledby="event-form-title">
@@ -230,7 +240,7 @@ export function renderCalendarView({
         </aside>
       </div>
     </div>
-  `.replaceAll("motion-toolbar", "div").replaceAll("motion-main", "div");
+  `;
 }
 
 const VIEW_TOGGLE = [

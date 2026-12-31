@@ -1,15 +1,17 @@
 import { displayStatus, todayIso } from "../tasks/task.logic.js";
 
 export const PROJECT_COLORS = [
-  "#38BDF8",
-  "#FACC15",
+  "#237FC1",
+  "#43C8FF",
+  "#D9B96E",
+  "#AAB8C8",
   "#69C18D",
-  "#69A9D9",
   "#E16D68",
-  "#A5ADB5",
 ];
 
-const COLOR_SET = new Set(PROJECT_COLORS);
+const LEGACY_PROJECT_COLORS = ["#38BDF8", "#FACC15", "#69A9D9", "#A5ADB5"];
+
+const COLOR_SET = new Set([...PROJECT_COLORS, ...LEGACY_PROJECT_COLORS]);
 
 /**
  * Normaliza un nombre de proyecto para comparar unicidad:

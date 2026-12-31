@@ -1,3 +1,5 @@
+import { pixelGlyph } from "../../components/pixel-graphics.js";
+import { renderLoadingQuote } from "../../components/tesla-quote.js";
 import { t } from "../../core/i18n.js";
 
 function escapeHtml(value) {
@@ -22,39 +24,42 @@ export function renderSettingsView({
   return `
     <div class="settings">
       <header class="settings-hero">
-        <h2 class="settings-hero__title">${escapeHtml(t("settings.title"))}</h2>
-        <p class="settings-hero__subtitle">Preferencias, categorías globales y respaldos.</p>
+        <div>
+          <p class="settings-hero__kicker">${pixelGlyph("circuit")}Consola de sistema</p>
+          <h2 class="settings-hero__title">${escapeHtml(t("settings.title"))}</h2>
+          <p class="settings-hero__subtitle">Preferencias, categorías globales y respaldos.</p>
+        </div>
       </header>
 
       ${persistError ? `<p class="form-error" role="alert">${escapeHtml(persistError)}</p>` : ""}
       ${error ? `<p class="form-error" role="alert">${escapeHtml(error)}</p>` : ""}
-      ${loading ? '<p class="settings-status" role="status">Cargando configuración…</p>' : ""}
+      ${loading ? `<div class="settings-status" role="status">Cargando configuración…${renderLoadingQuote()}</div>` : ""}
 
       <div class="settings-grid">
         <section class="settings-panel" aria-labelledby="prefs-title">
           <h3 id="prefs-title">Preferencias</h3>
           <form id="preferences-form" class="settings-form">
-            <motion-field class="field">
+            <div class="field">
               <label for="pref-theme">${escapeHtml(t("settings.theme"))}</label>
               <select id="pref-theme" name="theme">
                 <option value="dark"${preferences.theme === "dark" ? " selected" : ""}>${escapeHtml(t("theme.dark"))}</option>
                 <option value="light"${preferences.theme === "light" ? " selected" : ""}>${escapeHtml(t("theme.light"))}</option>
               </select>
-            </motion-field>
-            <motion-field class="field">
+            </div>
+            <div class="field">
               <label for="pref-locale">${escapeHtml(t("settings.locale"))}</label>
               <select id="pref-locale" name="locale">
                 <option value="es"${preferences.locale === "es" ? " selected" : ""}>${escapeHtml(t("locale.es"))}</option>
                 <option value="en"${preferences.locale === "en" ? " selected" : ""}>${escapeHtml(t("locale.en"))}</option>
               </select>
-            </motion-field>
+            </div>
             <button class="btn btn-primary" type="submit">Guardar preferencias</button>
           </form>
         </section>
 
         <section class="settings-panel" aria-labelledby="categories-title">
           <h3 id="categories-title">Categorías globales</h3>
-          <form id="category-form" class="settings-form">
+          <form id="category-form" class="settings-form" novalidate>
             <div class="field">
               <label for="category-name">Nombre</label>
               <input id="category-name" name="name" type="text" value="${escapeHtml(categoryName)}" required />
@@ -111,5 +116,5 @@ export function renderSettingsView({
         </section>
       </div>
     </div>
-  `.replaceAll("motion-field", "div");
+  `;
 }

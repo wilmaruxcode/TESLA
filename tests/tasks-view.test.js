@@ -60,3 +60,15 @@ test("indica categoría no disponible si el catálogo no la contiene", () => {
 
   assert.match(html, /Categoría no disponible/);
 });
+
+test("oculta el compositor hasta pedir una nueva tarea", () => {
+  const html = renderTasksView({
+    ...base,
+    tasks: [],
+  });
+
+  assert.match(html, /id="task-composer"/);
+  assert.match(html, /hidden/);
+  assert.match(html, /inert/);
+  assert.match(html, /Nueva tarea/);
+});

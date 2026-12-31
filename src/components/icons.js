@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   Calendar,
   ChartColumn,
   ChevronLeft,
@@ -11,6 +12,7 @@ import {
   ListTodo,
   Menu,
   Pencil,
+  Plus,
   Search,
   Settings,
   StickyNote,
@@ -19,6 +21,7 @@ import {
 } from "lucide";
 
 const shellIcons = {
+  ArrowLeft,
   Calendar,
   ChartColumn,
   ChevronLeft,
@@ -31,6 +34,7 @@ const shellIcons = {
   ListTodo,
   Menu,
   Pencil,
+  Plus,
   Search,
   Settings,
   StickyNote,

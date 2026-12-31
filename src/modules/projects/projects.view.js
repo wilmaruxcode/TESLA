@@ -1,3 +1,5 @@
+import { pixelGlyph } from "../../components/pixel-graphics.js";
+import { renderLoadingQuote } from "../../components/tesla-quote.js";
 import {
   PROJECT_COLORS,
   computeProgress,
@@ -20,6 +22,37 @@ function colorDot(project) {
   }
 
   return `<span class="project-color-dot" aria-hidden="true"${projectColorStyle(project.color)}></span>`;
+}
+
+function projectStatusLabel(tasks, today) {
+  const summary = summarizeProjectTasks(tasks, today);
+
+  if (summary.total === 0) {
+    return "Sin tareas";
+  }
+
+  if (summary.overdue > 0) {
+    return "Con vencidas";
+  }
+
+  if (summary.completed === summary.total) {
+    return "Completado";
+  }
+
+  if (summary.in_progress > 0) {
+    return "En curso";
+  }
+
+  return "Pendiente";
+}
+
+function renderGauge(progress, color) {
+  if (progress.percent == null) {
+    return `<div class="project-gauge project-gauge--empty" aria-hidden="true">—</div>`;
+  }
+
+  const colorStyle = color ? ` --project-color: ${color};` : "";
+  return `<div class="project-gauge" style="--progress: ${progress.percent};${colorStyle}" aria-hidden="true"><span class="project-gauge__value">${progress.percent}%</span></div>`;
 }
 
 function renderProgress(progress) {
@@ -93,7 +126,7 @@ function renderProjectForm({ draft, editing, error, formId = "project-form", cat
     <section class="project-form-panel" aria-labelledby="project-form-title">
       <h2 id="project-form-title">${editing ? "Editar proyecto" : "Nuevo proyecto"}</h2>
       <form class="project-form" id="${formId}" novalidate>
-        <div class="field">
+        <div class="field field--wide">
           <label for="${nameId}">Nombre</label>
           <input id="${nameId}" name="name" type="text" required value="${escapeHtml(draft.name)}"${invalid}${describedBy} />
           ${
@@ -123,24 +156,29 @@ function renderProjectForm({ draft, editing, error, formId = "project-form", cat
   `;
 }
 
-function renderProjectRow(project, stats, categories) {
+function renderProjectRow(project, stats, categories, index, today) {
   const progress = computeProgress(stats.tasks);
   const description = project.description
     ? `<p class="project-row__description">${escapeHtml(project.description)}</p>`
     : "";
+  const colorStyle = project.color ? projectColorStyle(project.color) : "";
+  const status = projectStatusLabel(stats.tasks, today);
 
   return `
     <article class="project-row">
-      <button class="project-row__open" type="button" data-action="open-project" data-id="${escapeHtml(project.id)}">
+      <button class="project-row__open" type="button" data-action="open-project" data-id="${escapeHtml(project.id)}" ${colorStyle}>
         <div class="project-row__main">
+          <p class="project-row__index">P-${String(index + 1).padStart(2, "0")}</p>
           <h3 class="project-row__title">${colorDot(project)}<span>${escapeHtml(project.name)}</span></h3>
           ${description}
+          <p class="project-row__status">${escapeHtml(status)}</p>
           <p class="project-row__description">${escapeHtml(categoryLabel(project, categories))}</p>
+          <ul class="project-row__meta">
+            <li>${stats.tasks.length} tarea${stats.tasks.length === 1 ? "" : "s"} vinculadas</li>
+            <li>${renderProgress(progress)}</li>
+          </ul>
         </div>
-        <ul class="project-row__meta">
-          <li>${stats.tasks.length} tarea${stats.tasks.length === 1 ? "" : "s"}</li>
-          <li>${renderProgress(progress)}</li>
-        </ul>
+        <div class="project-row__gauge">${renderGauge(progress, project.color)}</div>
       </button>
     </article>
   `;
@@ -175,6 +213,7 @@ function renderDetail(project, tasks, today, categories) {
         <div class="project-detail__heading">
           <h2 id="project-detail-title">${colorDot(project)}<span>${escapeHtml(project.name)}</span></h2>
           ${project.description ? `<p class="project-detail__description">${escapeHtml(project.description)}</p>` : ""}
+          <p class="project-row__status">${escapeHtml(projectStatusLabel(tasks, today))}</p>
           <p class="project-detail__description">${escapeHtml(categoryLabel(project, categories))}</p>
         </div>
         <div class="project-detail__actions">
@@ -324,13 +363,15 @@ export function renderProjectsView({
             ${
               projects.length
                 ? projects
-                    .map((project) =>
+                    .map((project, index) =>
                       renderProjectRow(
                         project,
                         {
                           tasks: tasksByProjectId.get(project.id) ?? [],
                         },
                         categories,
+                        index,
+                        today,
                       ),
                     )
                     .join("")
@@ -357,7 +398,7 @@ export function renderProjectsView({
       : "";
 
   const loadBlock = loading
-    ? '<p class="projects-status" role="status">Cargando proyectos…</p>'
+    ? `<div class="projects-status" role="status">Cargando proyectos…${renderLoadingQuote()}</div>`
     : loadError
       ? `<div class="projects-status projects-status--error" role="alert"><p class="form-error"><i data-lucide="circle-alert"></i><span>${escapeHtml(loadError)}</span></p><button class="btn btn-secondary" type="button" data-action="retry-load">Reintentar</button></div>`
       : "";
@@ -366,6 +407,7 @@ export function renderProjectsView({
     <div class="projects ${selectedProject && mode === "detail" ? "projects--detail-open" : ""}">
       <header class="projects-hero">
         <div>
+          <p class="projects-hero__kicker">${pixelGlyph("coil")}Unidades de trabajo</p>
           <h2 class="projects-hero__title">Proyectos</h2>
           <p class="projects-hero__subtitle">Agrupa el trabajo y revisa el progreso de cada iniciativa.</p>
         </div>

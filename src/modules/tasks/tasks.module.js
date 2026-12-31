@@ -1,3 +1,4 @@
+import { playEnergyBurst } from "../../components/energy-burst.js";
 import { readRouteSearchParams } from "../../core/router.js";
 import { renderShellIcons } from "../../components/icons.js";
 import { listProjects, loadProjects } from "../projects/project.store.js";
@@ -74,6 +75,8 @@ export function mountTasks(container) {
     deleteTriggerId: null,
     restoreFocus: null,
     busy: false,
+    composerOpen: false,
+    composerRestore: null,
   };
 
   let active = true;
@@ -86,18 +89,40 @@ export function mountTasks(container) {
     document.querySelector(".sidebar-backdrop"),
   ];
 
-  const setDeleteModalIsolation = (open) => {
-    const nodes = [
-      ...shellNodes(),
-      view.querySelector(".tasks-hero"),
-      ...view.querySelectorAll(".task-panel"),
-    ];
+  const composerIsOpen = () => Boolean(ui.composerOpen || ui.editingId || ui.error);
 
+  const setNodesInert = (nodes, open) => {
     nodes.forEach((node) => {
       if (node) {
         node.inert = open;
       }
     });
+  };
+
+  const setDrawerInert = () => {
+    const drawer = view.querySelector(".task-drawer");
+    if (drawer) {
+      drawer.inert = Boolean(ui.deleteId) || !composerIsOpen();
+    }
+  };
+
+  const setDeleteModalIsolation = (open) => {
+    setNodesInert(
+      [
+        ...shellNodes(),
+        view.querySelector(".tasks-hero"),
+        view.querySelector(".task-list-panel"),
+      ],
+      open,
+    );
+    setDrawerInert();
+  };
+
+  const setComposerIsolation = (open) => {
+    setNodesInert(
+      [...shellNodes(), view.querySelector(".tasks-hero"), view.querySelector(".task-list-panel")],
+      open,
+    );
   };
 
   const restoreDeleteFocus = () => {
@@ -124,6 +149,18 @@ export function mountTasks(container) {
     view.querySelector(`[data-action="ask-delete"][data-id="${CSS.escape(triggerId)}"]`)?.focus();
   };
 
+  const restoreComposerFocus = () => {
+    const restore = ui.composerRestore;
+    ui.composerRestore = null;
+
+    if (restore && restore !== "new") {
+      view.querySelector(`[data-action="edit"][data-id="${CSS.escape(restore)}"]`)?.focus();
+      return;
+    }
+
+    view.querySelector("[data-action='open-composer']")?.focus();
+  };
+
   const render = ({ focus } = {}) => {
     if (!active || !view.isConnected) {
       return;
@@ -146,9 +183,14 @@ export function mountTasks(container) {
       loading: ui.loading || ui.projectsLoading,
       loadError: ui.loadError,
       projectFilterNotice: ui.projectFilterNotice,
+      composerOpen: ui.composerOpen,
     });
     renderShellIcons(view);
     setDeleteModalIsolation(Boolean(ui.deleteId));
+    if (!ui.deleteId) {
+      setComposerIsolation(composerIsOpen());
+    }
+    setDrawerInert();
 
     if (ui.deleteId) {
       view.querySelector("[data-action='cancel-delete']")?.focus();
@@ -156,6 +198,8 @@ export function mountTasks(container) {
       restoreDeleteFocus();
     } else if (focus === "title" || ui.error) {
       view.querySelector("#task-title")?.focus();
+    } else if (ui.composerRestore) {
+      restoreComposerFocus();
     }
   };
 
@@ -212,6 +256,7 @@ export function mountTasks(container) {
 
     if (!result.ok) {
       ui.error = result.message;
+      ui.composerOpen = true;
       render({ focus: "title" });
       return;
     }
@@ -231,8 +276,10 @@ export function mountTasks(container) {
 
       await loadProjects();
 
+      ui.composerRestore = ui.editingId || "new";
       ui.draft = emptyTaskDraft();
       ui.editingId = null;
+      ui.composerOpen = false;
       ui.error = "";
       render();
     } catch (error) {
@@ -290,6 +337,10 @@ export function mountTasks(container) {
         await loadProjects();
         ui.draft = readDraftFromForm();
         render();
+
+        if (updated.status === "completed" && current.status !== "completed") {
+          playEnergyBurst(view.querySelector(`#task-${CSS.escape(updated.id)}-title`)?.closest(".task-card"));
+        }
       } catch (error) {
         ui.persistError = persistMessage(error);
         render();
@@ -313,6 +364,26 @@ export function mountTasks(container) {
       return;
     }
 
+    if (action === "open-composer") {
+      ui.composerOpen = true;
+      ui.error = "";
+      if (!ui.editingId) {
+        ui.draft = emptyTaskDraft();
+      }
+      render({ focus: "title" });
+      return;
+    }
+
+    if (action === "close-composer") {
+      ui.composerRestore = "new";
+      ui.composerOpen = false;
+      ui.editingId = null;
+      ui.error = "";
+      ui.draft = emptyTaskDraft();
+      render();
+      return;
+    }
+
     if (action === "edit") {
       const task = listTasks().find((item) => item.id === id);
       if (!task) {
@@ -320,6 +391,7 @@ export function mountTasks(container) {
       }
 
       ui.editingId = task.id;
+      ui.composerOpen = true;
       ui.error = "";
       ui.draft = {
         title: task.title,
@@ -328,13 +400,16 @@ export function mountTasks(container) {
         status: task.status,
         dueDate: task.dueDate ?? "",
         projectId: task.projectId ?? "",
+        categoryId: task.categoryId ?? "",
       };
       render({ focus: "title" });
       return;
     }
 
     if (action === "cancel-edit") {
+      ui.composerRestore = ui.editingId;
       ui.editingId = null;
+      ui.composerOpen = false;
       ui.error = "";
       ui.draft = emptyTaskDraft();
       render();
@@ -389,15 +464,24 @@ export function mountTasks(container) {
   });
 
   view.addEventListener("keydown", (event) => {
-    if (!ui.deleteId) {
+    const composerOpen = composerIsOpen();
+    if (!ui.deleteId && !composerOpen) {
       return;
     }
 
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
-      ui.deleteId = null;
-      ui.restoreFocus = "trigger";
+      if (ui.deleteId) {
+        ui.deleteId = null;
+        ui.restoreFocus = "trigger";
+      } else {
+        ui.composerRestore = ui.editingId || "new";
+        ui.composerOpen = false;
+        ui.editingId = null;
+        ui.error = "";
+        ui.draft = emptyTaskDraft();
+      }
       render();
       return;
     }
@@ -406,14 +490,22 @@ export function mountTasks(container) {
       return;
     }
 
-    const dialog = view.querySelector("[role='dialog']");
+    const dialog = ui.deleteId
+      ? view.querySelector(".modal[role='dialog']")
+      : view.querySelector("#task-composer");
     if (!dialog) {
       return;
     }
 
-    const items = [...dialog.querySelectorAll("button")];
+    const items = [
+      ...dialog.querySelectorAll("button, [href], input, select, textarea"),
+    ].filter((node) => !node.hasAttribute("disabled") && node.tabIndex !== -1);
     const first = items[0];
     const last = items[items.length - 1];
+
+    if (!first || !last) {
+      return;
+    }
 
     if (event.shiftKey && document.activeElement === first) {
       event.preventDefault();

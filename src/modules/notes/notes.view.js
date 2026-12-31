@@ -1,3 +1,5 @@
+import { pixelGlyph } from "../../components/pixel-graphics.js";
+import { renderSelectedQuote } from "../../components/tesla-quote.js";
 import { formatNoteTimestamp } from "./note.logic.js";
 
 function escapeHtml(value) {
@@ -39,11 +41,14 @@ export function renderNotesView({
     <div class="notes ${editing ? "notes--editing" : ""}">
       <header class="notes-hero">
         <div>
+          <p class="notes-hero__kicker">${pixelGlyph("flask")}Documentación técnica</p>
           <h2 class="notes-hero__title">Notas</h2>
           <p class="notes-hero__subtitle">Captura ideas y contexto. Markdown simple en texto plano.</p>
         </div>
         <button class="btn btn-primary" type="button" data-action="new-note">Nueva nota</button>
       </header>
+
+      ${renderSelectedQuote("editorial", { topic: "notes", shortOnly: true })}
 
       ${persistError ? `<p class="form-error" role="alert">${escapeHtml(persistError)}</p>` : ""}
       ${error ? `<p class="form-error" role="alert">${escapeHtml(error)}</p>` : ""}
@@ -54,7 +59,7 @@ export function renderNotesView({
             <span class="visually-hidden">Buscar notas</span>
             <input type="search" name="notes-search" placeholder="Buscar por título o contenido" value="${escapeHtml(search)}" data-action="search-notes" />
           </label>
-          ${loading ? '<p class="notes-status" role="status">Cargando notas…</p>' : ""}
+          ${loading ? `<div class="notes-status" role="status">Cargando notas…${renderSelectedQuote("loading", { shortOnly: true })}</div>` : ""}
           ${
             !loading && !notes.length
               ? '<p class="empty-state">No hay notas. Crea una nueva.</p>'

@@ -1,39 +1,69 @@
 :root {
   /* Marca y acción */
-  --color-primary: #38bdf8;
-  --color-primary-hover: #0ea5e9;
-  --color-secondary: #facc15;
-  --color-accent: var(--color-primary);
-  --color-focus: #38bdf8;
-  --color-on-primary: #15191d;
-  --color-on-secondary: #15191d;
+  --color-electric: #237fc1;
+  --color-energy: #43c8ff;
+  --color-primary: #43c8ff;
+  --color-primary-hover: #2eaedf;
+  --color-secondary: #d9b96e;
+  --color-accent: var(--color-energy);
+  --color-focus: #43c8ff;
+  --color-on-primary: #10141d;
+  --color-on-secondary: #10141d;
+  --color-metal: #e8edf3;
+  --color-steel: #aab8c8;
 
-  /* Superficies */
-  --color-background: #15191d;
-  --color-surface: #20262c;
-  --color-surface-elevated: #30363c;
-  --color-border: #41474d;
-  --color-overlay: rgb(21 25 29 / 72%);
+  /* Superficies de armadura */
+  --color-background: #10141d;
+  --color-graphite: #171d27;
+  --color-surface: #202a36;
+  --color-surface-elevated: #2b3745;
+  --color-border: #4d5d70;
+  --color-overlay: rgb(16 20 29 / 76%);
+  --color-primary-soft: rgb(67 200 255 / 16%);
+  --color-electric-soft: rgb(35 127 193 / 18%);
+  --color-secondary-soft: rgb(217 185 110 / 14%);
+  --color-rail: rgb(232 237 243 / 12%);
+  --color-plate: linear-gradient(165deg, rgb(232 237 243 / 8%), transparent 38%),
+    linear-gradient(180deg, #243140, #1a2330);
 
   /* Texto */
-  --color-text-primary: #f2f4f5;
-  --color-text-secondary: #a5adb5;
+  --color-text-primary: #e8edf3;
+  --color-text-secondary: #aab8c8;
 
   /* Estados */
   --color-success: #69c18d;
-  --color-warning: #facc15;
+  --color-warning: #d9b96e;
   --color-danger: #e16d68;
-  --color-info: #69a9d9;
+  --color-info: #43c8ff;
 
   /* Tipografía */
-  --font-primary: "Inter", sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-md: 14px;
-  --text-lg: 16px;
-  --text-xl: 20px;
-  --text-metric: 22px;
+  /* Solo familias pixeladas: sin respaldos genéricos convencionales. */
+  --font-primary: "Jersey 25", "Departure Mono";
+  --font-mono: "Departure Mono", "Jersey 25";
+  --font-pixel: "Silkscreen", "Departure Mono", "Jersey 25";
+  --pixel-size: 4px;
+  --text-label: 12px;
+  --text-xs: 14px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-panel: 20px;
+  --text-section: 24px;
+  --text-xl: 24px;
+  --text-display: 40px;
+  --text-metric: 33px;
+  --text-metric-lg: 44px;
+
+  /* Tonos del pixel art */
+  --px-energy: #43c8ff;
+  --px-electric: #237fc1;
+  --px-gold: #d9b96e;
+  --px-white: #e8edf3;
+  --px-steel: #aab8c8;
+  --px-shade: #2b3745;
+  --px-ink: #171d27;
+  --px-well: #10141d;
+  --px-gold-text: #d9b96e;
 
   /* Espaciado */
   --space-1: 4px;
@@ -42,34 +72,68 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+  --space-7: 36px;
+  --space-8: 44px;
+  --section-gap: 32px;
+  --page-pad-x: 40px;
 
-  /* Bordes redondeados */
-  --radius-sm: 4px;
-  --radius-md: 8px;
+  /* Forma de placa */
+  --radius-sm: 0;
+  --radius-md: 2px;
+  --radius-lg: 4px;
+  --plate-cut: 14px;
 
   /* Animaciones */
-  --transition-fast: 150ms ease;
+  --transition-fast: 160ms ease;
   --transition-normal: 220ms ease;
 
   /* Estructura */
-  --sidebar-width: 232px;
-  --header-height: 56px;
-  --content-max-width: 1180px;
-  --control-height: 36px;
-  --icon-nav-size: 18px;
-  --icon-control-size: 16px;
+  --sidebar-width: 250px;
+  --header-height: 76px;
+  --content-max-width: 1600px;
+  --control-height: 44px;
+  --control-compact: 38px;
+  --icon-nav-size: 20px;
+  --icon-control-size: 17px;
   --icon-stroke: 1.75px;
+  --task-row-min: 68px;
+  --shadow-layer: 0 22px 48px rgb(0 0 0 / 38%);
 }
 
 [data-theme="light"] {
-  --color-background: #eef1f3;
+  --color-background: #e8edf3;
+  --color-graphite: #171d27;
   --color-surface: #ffffff;
-  --color-surface-elevated: #f6f8f9;
-  --color-border: #c5ccd3;
-  --color-overlay: rgb(21 25 29 / 48%);
-  --color-text-primary: #15191d;
-  --color-text-secondary: #3f4a54;
-  --color-focus: #0369a1;
-  --color-on-primary: #15191d;
-  --color-on-secondary: #15191d;
+  --color-surface-elevated: #f4f7fa;
+  --color-border: #c3ced8;
+  --color-overlay: rgb(16 20 29 / 48%);
+  --color-primary: #155a8a;
+  --color-primary-hover: #124e7a;
+  --color-electric: #237fc1;
+  --color-energy: #155a8a;
+  --color-primary-soft: rgb(21 90 138 / 12%);
+  --color-electric-soft: rgb(35 127 193 / 12%);
+  --color-secondary: #d9b96e;
+  --color-secondary-soft: rgb(217 185 110 / 22%);
+  --color-rail: rgb(16 20 29 / 10%);
+  --color-metal: #10141d;
+  --color-steel: #3d4a58;
+  --color-plate: linear-gradient(180deg, #ffffff, #f4f7fa);
+  --color-text-primary: #10141d;
+  --color-text-secondary: #3d4a58;
+  --color-focus: #155a8a;
+  --color-on-primary: #ffffff;
+  --color-on-secondary: #10141d;
+  --color-warning: #6f5724;
+  --color-info: #155a8a;
+  --shadow-layer: 0 16px 32px rgb(16 20 29 / 10%);
+  --px-energy: #155a8a;
+  --px-electric: #237fc1;
+  --px-gold: #8a6a24;
+  --px-white: #10141d;
+  --px-steel: #3d4a58;
+  --px-shade: #c3ced8;
+  --px-ink: #e8edf3;
+  --px-well: #e8edf3;
+  --px-gold-text: #6f5724;
 }
